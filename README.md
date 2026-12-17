@@ -3,7 +3,7 @@
 Gate access for residential compounds. Residents create visitor passes and share them on WhatsApp,
 guards scan them at the gate, and management sees every entry. Arabic and English, mobile-first.
 
-> Status: **M1 – database**. Schema, security rules, pass checker and tests are in place. Login and screens come next.
+> Status: **M2 – sign-in**. Database, sign-in, invitations, password reset and role areas are in place. Visitor-pass screens come next.
 
 ## Setup on a fresh machine (Windows)
 
@@ -54,7 +54,11 @@ Fill in the values from `npx supabase status`. `.env.local` is git-ignored. Neve
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. You land on the sign-in page; each test account goes to its own area
+(`/admin`, `/resident` or `/guard`).
+
+Emails (invitations, password resets) are not really sent locally. Read them in the local test inbox,
+Mailpit, at http://127.0.0.1:54324.
 
 ## Scripts
 
