@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "Bawaba",
+    "tagline": "Visitor passes and gate access for your compound"
+  },
+  "home": {
+    "comingSoon": "Sign-in is on its way. This page will take you to your resident, guard or admin area."
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "العربية"
+  }
+}
