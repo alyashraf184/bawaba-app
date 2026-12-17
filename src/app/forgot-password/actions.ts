@@ -1,0 +1,25 @@
+"use server";
+
+import { z } from "zod";
+
+import { createClient } from "@/lib/supabase/server";
+
+export type ForgotPasswordState = { sent: boolean };
+
+/**
+ * SECURITY: always answers "sent", whether or not the email has an account,
+ * so this form cannot reveal who lives in the compound. Supabase limits how
+ * many reset emails go out (auth.rate_limit in supabase/config.jsonc).
+ */
+export async function requestPasswordReset(
+  _prev: ForgotPasswordState,
+  formData: FormData,
+): Promise<ForgotPasswordState> {
+  const email = z.email().max(254).safeParse(formData.get("email"));
+  if (email.success) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email.data);
+    if (error) console.error("resetPasswordForEmail failed", error.code, error.status);
+  }
+  return { sent: true };
+}

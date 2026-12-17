@@ -3,11 +3,70 @@
     "name": "Bawaba",
     "tagline": "Visitor passes and gate access for your compound"
   },
-  "home": {
-    "comingSoon": "Sign-in is on its way. This page will take you to your resident, guard or admin area."
-  },
   "language": {
     "label": "Language",
     "switchTo": "العربية"
+  },
+  "common": {
+    "email": "Email",
+    "password": "Password",
+    "signOut": "Sign out",
+    "backToSignIn": "Back to sign in",
+    "unexpectedError": "Something went wrong. Please try again."
+  },
+  "signIn": {
+    "title": "Sign in",
+    "description": "Use the email and password from your invitation.",
+    "submit": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "No account? Ask your compound's management office for an invitation.",
+    "errors": {
+      "invalid": "The email or password is incorrect.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "linkInvalid": "That link has expired or was already used. Sign in, or ask for a new link."
+    }
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "description": "Enter your email. If it belongs to an account, we will send you a link to choose a new password.",
+    "submit": "Send link",
+    "sent": "If that email belongs to an account, a link is on its way. It works once and expires in one hour."
+  },
+  "confirmLink": {
+    "inviteTitle": "Welcome",
+    "inviteDescription": "You have been invited. Continue to choose your password.",
+    "recoveryTitle": "Reset your password",
+    "recoveryDescription": "Continue to choose a new password.",
+    "continue": "Continue"
+  },
+  "setPassword": {
+    "title": "Choose a password",
+    "description": "At least 8 characters. A short sentence is easy to remember and hard to guess.",
+    "password": "New password",
+    "confirm": "Repeat the password",
+    "submit": "Save password",
+    "errors": {
+      "tooShort": "Use at least 8 characters.",
+      "tooLong": "That password is too long.",
+      "mismatch": "The two passwords do not match.",
+      "weak": "That password is too easy to guess. Choose another.",
+      "samePassword": "Choose a password different from your current one."
+    }
+  },
+  "accountUnavailable": {
+    "title": "Account not available",
+    "description": "Your account is disabled or not set up yet. Please contact your compound's management office."
+  },
+  "roles": {
+    "admin": "Admin",
+    "resident": "Resident",
+    "guard": "Guard"
+  },
+  "areas": {
+    "greeting": "Hello, {name}",
+    "admin": "Here you will manage units, residents, guards, gates and the entry log.",
+    "resident": "Here you will create visitor passes and share them on WhatsApp.",
+    "guard": "Here you will start your shift and scan visitor passes at the gate.",
+    "comingSoon": "This part is being built."
   }
 }
