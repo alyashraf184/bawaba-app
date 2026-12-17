@@ -14,7 +14,7 @@ export function AppHeader({ profile }: { profile: Profile }) {
         <div>
           <p className="font-bold">{t("app.name")}</p>
           <p className="text-sm text-muted-foreground">
-            {profile.fullName} · {t(`roles.${profile.role}`)}
+            <bdi>{profile.fullName}</bdi> · {t(`roles.${profile.role}`)}
           </p>
         </div>
         <div className="flex items-center gap-2">

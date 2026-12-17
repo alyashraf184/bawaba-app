@@ -35,7 +35,12 @@ export function RecentScans({ scans }: { scans: RecentScan[] }) {
                   {format.dateTime(new Date(scan.scannedAt), { timeStyle: "short" })}
                 </span>{" "}
                 · {t(`method.${scan.method}`)}
-                {scan.visitorName ? ` · ${scan.visitorName}` : ""}
+                {scan.visitorName && (
+                  <>
+                    {" · "}
+                    <bdi>{scan.visitorName}</bdi>
+                  </>
+                )}
               </span>
               <span
                 className={cn(

@@ -45,7 +45,9 @@ export default async function ResidentHome() {
                 className="flex items-start justify-between gap-4 p-4 hover:bg-muted/50"
               >
                 <div className="min-w-0 space-y-1">
-                  <p className="truncate font-medium">{pass.visitor_name}</p>
+                  <p className="truncate font-medium">
+                    <bdi>{pass.visitor_name}</bdi>
+                  </p>
                   <p className="text-sm text-muted-foreground">
                     {t("validity", {
                       from: when(pass.valid_from),

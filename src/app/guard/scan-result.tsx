@@ -55,9 +55,13 @@ export function ScanResult({ result }: { result: CheckResult }) {
       {o.visitor_name && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
           <dt className="opacity-80">{t("guard.result.visitor")}</dt>
-          <dd className="font-semibold">{o.visitor_name}</dd>
+          <dd className="font-semibold">
+            <bdi>{o.visitor_name}</bdi>
+          </dd>
           <dt className="opacity-80">{t("guard.result.unit")}</dt>
-          <dd className="font-semibold">{o.unit_label}</dd>
+          <dd className="font-semibold">
+            <bdi>{o.unit_label}</bdi>
+          </dd>
           {o.valid_until && (
             <>
               <dt className="opacity-80">{t("guard.result.validUntil")}</dt>
