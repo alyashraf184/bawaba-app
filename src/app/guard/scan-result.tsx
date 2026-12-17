@@ -4,6 +4,7 @@ import { CircleCheck, CircleX } from "lucide-react";
 import { useFormatter, useTimeZone, useTranslations } from "next-intl";
 import { cn } from "cn";
 
+import { TypedText } from "@/components/typed-text";
 import { displayEnd } from "@/lib/passes/time";
 
 import type { CheckResult } from "./actions";
@@ -56,11 +57,11 @@ export function ScanResult({ result }: { result: CheckResult }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
           <dt className="opacity-80">{t("guard.result.visitor")}</dt>
           <dd className="font-semibold">
-            <bdi>{o.visitor_name}</bdi>
+            <TypedText>{o.visitor_name}</TypedText>
           </dd>
           <dt className="opacity-80">{t("guard.result.unit")}</dt>
           <dd className="font-semibold">
-            <bdi>{o.unit_label}</bdi>
+            <TypedText>{o.unit_label}</TypedText>
           </dd>
           {o.valid_until && (
             <>

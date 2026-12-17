@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "cn";
 
+import { TypedText } from "@/components/typed-text";
 import type { Database } from "@/types/database";
 
 type Enums = Database["public"]["Enums"];
@@ -38,7 +39,7 @@ export function RecentScans({ scans }: { scans: RecentScan[] }) {
                 {scan.visitorName && (
                   <>
                     {" · "}
-                    <bdi>{scan.visitorName}</bdi>
+                    <TypedText>{scan.visitorName}</TypedText>
                   </>
                 )}
               </span>

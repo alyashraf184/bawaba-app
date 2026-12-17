@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { cn } from "cn";
 
+import { TypedText } from "@/components/typed-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,11 +93,11 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
             <li key={e.id} className="flex items-start justify-between gap-4 p-4 text-sm">
               <div className="min-w-0 space-y-1">
                 <p className="font-medium">
-                  <bdi>{e.visitor_passes?.visitor_name ?? "—"}</bdi>
+                  <TypedText>{e.visitor_passes?.visitor_name ?? "—"}</TypedText>
                   {e.units ? (
                     <span className="font-normal text-muted-foreground">
                       {" · "}
-                      <bdi>{e.units.label}</bdi>
+                      <TypedText>{e.units.label}</TypedText>
                     </span>
                   ) : null}
                 </p>
@@ -105,11 +106,11 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
                     {format.dateTime(new Date(e.scanned_at), { timeStyle: "short" })}
                   </span>
                   {" · "}
-                  <bdi>{e.gates.name}</bdi> · {tGuard(`recent.method.${e.method}`)}
+                  <TypedText>{e.gates.name}</TypedText> · {tGuard(`recent.method.${e.method}`)}
                   {e.profiles && (
                     <>
                       {" · "}
-                      <bdi>{e.profiles.full_name}</bdi>
+                      <TypedText>{e.profiles.full_name}</TypedText>
                     </>
                   )}
                 </p>

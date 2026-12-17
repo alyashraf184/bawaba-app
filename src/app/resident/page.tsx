@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { PassStatusBadge } from "@/components/passes/pass-status-badge";
+import { TypedText } from "@/components/typed-text";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { PASS_COLUMNS } from "@/lib/passes/queries";
@@ -46,7 +47,7 @@ export default async function ResidentHome() {
               >
                 <div className="min-w-0 space-y-1">
                   <p className="truncate font-medium">
-                    <bdi>{pass.visitor_name}</bdi>
+                    <TypedText>{pass.visitor_name}</TypedText>
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {t("validity", {

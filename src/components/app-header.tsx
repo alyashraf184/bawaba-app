@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SignOutButton } from "@/components/sign-out-button";
+import { TypedText } from "@/components/typed-text";
 import type { Profile } from "@/lib/auth/session";
 
 /** Top bar of the resident, guard and admin areas. */
@@ -14,7 +15,7 @@ export function AppHeader({ profile }: { profile: Profile }) {
         <div>
           <p className="font-bold">{t("app.name")}</p>
           <p className="text-sm text-muted-foreground">
-            <bdi>{profile.fullName}</bdi> · {t(`roles.${profile.role}`)}
+            <TypedText>{profile.fullName}</TypedText> · {t(`roles.${profile.role}`)}
           </p>
         </div>
         <div className="flex items-center gap-2">

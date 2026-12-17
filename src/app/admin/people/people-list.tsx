@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
 
 import { PersonStatusBadge } from "@/components/admin/person-status-badge";
+import { TypedText } from "@/components/typed-text";
 import { Input } from "@/components/ui/input";
 import type { PersonStatus } from "@/lib/admin/people";
 
@@ -49,7 +50,7 @@ export function PeopleList({ people, myId }: { people: PersonListItem[]; myId: s
               >
                 <div className="min-w-0 space-y-1">
                   <p className="truncate font-medium">
-                    <bdi>{p.fullName}</bdi>
+                    <TypedText>{p.fullName}</TypedText>
                     {p.id === myId && (
                       <span className="text-sm font-normal text-muted-foreground">
                         {" "}
@@ -62,11 +63,11 @@ export function PeopleList({ people, myId }: { people: PersonListItem[]; myId: s
                     {p.unitLabel && (
                       <>
                         {" · "}
-                        <bdi>{p.unitLabel}</bdi>
+                        <TypedText>{p.unitLabel}</TypedText>
                       </>
                     )}
                     {" · "}
-                    <bdi>{p.email}</bdi>
+                    <TypedText>{p.email}</TypedText>
                   </p>
                 </div>
                 <PersonStatusBadge status={p.status} />
