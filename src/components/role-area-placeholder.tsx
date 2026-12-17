@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import type { Profile } from "@/lib/auth/session";
 
-type PlaceholderProfile = Profile & { role: "admin" | "guard" };
+type PlaceholderProfile = Profile & { role: "admin" };
 
 /** Landing content of a role area until its real screens are built. */
 export function RoleAreaPlaceholder({ profile }: { profile: PlaceholderProfile }) {

@@ -65,7 +65,6 @@
   "areas": {
     "greeting": "Hello, {name}",
     "admin": "Here you will manage units, residents, guards, gates and the entry log.",
-    "guard": "Here you will start your shift and scan visitor passes at the gate.",
     "comingSoon": "This part is being built."
   },
   "passes": {
@@ -149,5 +148,64 @@
       "expired": "This pass has expired."
     },
     "notFound": "This pass link is not valid. It may have been replaced by a newer link. Ask your host to send it again."
+  },
+  "guard": {
+    "startShift": {
+      "title": "Start your shift",
+      "description": "Choose the gate you are working at.",
+      "submit": "Start shift",
+      "noGates": "No active gates. Ask an admin to add one."
+    },
+    "console": {
+      "atGate": "Gate: {name}",
+      "since": "On shift since {time}",
+      "changeGate": "Change gate",
+      "cancel": "Cancel",
+      "endShift": "End shift",
+      "endShiftConfirm": "End your shift? You will not be able to check passes until you start a new one."
+    },
+    "camera": {
+      "start": "Scan QR code",
+      "stop": "Stop camera",
+      "error": "Could not open the camera. Allow camera access in the browser settings, or type the code below."
+    },
+    "code": {
+      "label": "Or type the 6-digit gate code",
+      "check": "Check code"
+    },
+    "result": {
+      "granted": "Allow entry",
+      "denied": "Do not allow entry",
+      "visitor": "Visitor",
+      "unit": "Visiting",
+      "validUntil": "Valid until",
+      "entry": "Entry {count} of {max}",
+      "entryUnlimited": "Entry number {count}",
+      "reasons": {
+        "expired": "This pass has expired.",
+        "revoked": "The resident cancelled this pass.",
+        "used": "This pass has already been used.",
+        "not_yet_valid": "This pass is not valid yet.",
+        "unknown": "No pass found. Check the code and try again.",
+        "rate_limited": "Too many wrong codes. Wait a few minutes, or scan the QR code instead."
+      }
+    },
+    "recent": {
+      "title": "Your recent checks",
+      "empty": "No checks in the last 24 hours.",
+      "method": {
+        "qr": "QR",
+        "code": "Code",
+        "manual": "Manual",
+        "rfid": "Card"
+      },
+      "granted": "Allowed",
+      "denied": "Denied"
+    },
+    "errors": {
+      "no_active_shift": "Your shift has ended. Start a shift to check passes.",
+      "gate_not_found": "That gate is not available. Choose another.",
+      "not_a_pass": "That QR code is not a visitor pass."
+    }
   }
 }
