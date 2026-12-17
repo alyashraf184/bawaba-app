@@ -45,7 +45,7 @@ cp .env.example .env.local
 
 Fill in the values from `npx supabase status`. `.env.local` is git-ignored. Never commit real keys.
 
-`npm run db:start` also loads sample data (`supabase/seed.sql`): the Demo compound, 3 gates, 20 units and test accounts
+`npm run db:start` also loads sample data (`supabase/seed.sql`): the Demo compound, 3 gates, 480 units (buildings 1-120, floors 1-4: `1-101` to `120-401`) and test accounts
 (`admin@`, `resident1-3@`, `guard1-3@demo.test`, password `Bawaba-dev-2026`). These accounts exist only in your local database.
 
 ### 5. Run the app

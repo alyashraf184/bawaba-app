@@ -41,7 +41,7 @@ set local request.jwt.claims = '{"sub":"c0000000-0000-4000-8000-000000000021","r
 
 select is((select result::text || ' ' || visitor_name || ' ' || unit_label
              from public.validate_pass(p_token => rpad('seed-active-single', 43, 'x'))),
-  'granted Sara Visitor Villa 1', 'QR: valid single pass is GRANTED with visitor and unit');
+  'granted Sara Visitor 1-101', 'QR: valid single pass is GRANTED with visitor and unit');
 select is((select deny_reason::text from public.validate_pass(p_token => rpad('seed-active-single', 43, 'x'))),
   'used', 'QR: the same single pass a second time is DENIED (used)');
 
