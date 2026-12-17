@@ -556,6 +556,23 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_list_people: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          invite_pending: boolean;
+          last_sign_in_at: string;
+          phone: string;
+          role: Database["public"]["Enums"]["user_role"];
+          status: Database["public"]["Enums"]["profile_status"];
+          unit_id: string;
+          unit_label: string;
+        }[];
+      };
+      admin_prepare_invite_resend: { Args: { p_person_id: string }; Returns: string };
       create_pass: {
         Args: {
           p_max_uses?: number;
