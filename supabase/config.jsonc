@@ -100,7 +100,7 @@
   },
 
   "realtime": {
-    "enabled": true,
+    "enabled": false, // Off: Phase 1 has no live-updating screens. Saves ~280 MB RAM.
     // Bind realtime via either IPv4 or IPv6. (default: IPv4)
     // "ip_version": "IPv6",
     // The maximum length in bytes of HTTP request headers. (default: 4096)
@@ -131,7 +131,7 @@
   },
 
   "storage": {
-    "enabled": true,
+    "enabled": false, // Off: we store no files. Saves ~120 MB RAM.
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
@@ -466,7 +466,7 @@
   },
 
   "analytics": {
-    "enabled": true,
+    "enabled": false, // Off: log dashboard not needed locally. Saves ~600 MB RAM.
     "port": 54327,
     // Configure one of the supported backends: `postgres`, `bigquery`.
     "backend": "postgres",
