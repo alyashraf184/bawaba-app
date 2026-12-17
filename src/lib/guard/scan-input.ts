@@ -1,3 +1,5 @@
+import { latinDigits } from "@/lib/digits";
+
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const PASS_LINK_RE = /\/p\/([A-Za-z0-9_-]{43})(?:[?#].*)?$/;
 
@@ -14,9 +16,5 @@ export function tokenFromScan(text: string): string | null {
 
 /** Keeps only digits (Arabic-Indic too, converted) and at most 6 of them. */
 export function cleanCodeInput(input: string): string {
-  return input
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/\D/g, "")
-    .slice(0, 6);
+  return latinDigits(input).replace(/\D/g, "").slice(0, 6);
 }

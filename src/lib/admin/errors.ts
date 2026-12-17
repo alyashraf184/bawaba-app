@@ -9,6 +9,7 @@ export type AdminError =
   | "unit_required"
   | "not_found"
   | "too_many"
+  | "invalid_range"
   | "email_limit"
   | "unexpected";
 

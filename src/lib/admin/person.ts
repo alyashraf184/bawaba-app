@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { idSchema } from "@/lib/ids";
 import { normalizePhone } from "@/lib/passes/share";
 
 import type { AdminError } from "./errors";
+import { nameSchema } from "./labels";
 
 /**
  * The fields an admin types about a person, checked the same way for an
@@ -13,7 +13,8 @@ import type { AdminError } from "./errors";
 export const ROLES = ["resident", "guard", "admin"] as const;
 export type PersonRole = (typeof ROLES)[number];
 
-export type PersonFields = { fullName: string; phone: string | null; unitId: string | null };
+/** unitLabel is the unit's name as typed (cleaned); the action finds the unit by it. */
+export type PersonFields = { fullName: string; phone: string | null; unitLabel: string | null };
 
 export function parsePersonFields(
   formData: FormData,
@@ -26,8 +27,8 @@ export function parsePersonFields(
   const phone = phoneText ? normalizePhone(phoneText) : null;
   if (phoneText && !phone) return { error: "invalid_phone" };
 
-  if (role !== "resident") return { data: { fullName: fullName.data, phone, unitId: null } };
-  const unitId = idSchema.safeParse(formData.get("unitId"));
-  if (!unitId.success) return { error: "unit_required" };
-  return { data: { fullName: fullName.data, phone, unitId: unitId.data } };
+  if (role !== "resident") return { data: { fullName: fullName.data, phone, unitLabel: null } };
+  const unitLabel = nameSchema.safeParse(formData.get("unit") ?? "");
+  if (!unitLabel.success) return { error: "unit_required" };
+  return { data: { fullName: fullName.data, phone, unitLabel: unitLabel.data } };
 }

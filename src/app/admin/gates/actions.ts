@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { requireRole } from "@/lib/auth/session";
 import { isUniqueViolation, unexpected } from "@/lib/admin/errors";
-import { nameSchema, renameItem, setItemActive, type ItemState } from "@/lib/admin/named-items";
+import { nameSchema } from "@/lib/admin/labels";
+import { renameItem, setItemActive, type ItemState } from "@/lib/admin/named-items";
 import { createClient } from "@/lib/supabase/server";
 
 export async function addGate(_prev: ItemState, formData: FormData): Promise<ItemState> {

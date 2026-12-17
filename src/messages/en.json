@@ -263,11 +263,11 @@
       "fullName": "Full name",
       "role": "Role",
       "unit": "Unit",
-      "chooseUnit": "Choose a unit",
       "phone": "Mobile (optional)",
       "submit": "Send invitation",
       "sent": "Invitation sent to {email}.",
-      "another": "Invite another person"
+      "another": "Invite another person",
+      "unitHint": "Start typing, for example 52-101."
     },
     "person": {
       "back": "All people",
@@ -282,13 +282,25 @@
     },
     "units": {
       "title": "Units",
-      "addTitle": "Add units",
+      "addTitle": "Add other names",
       "addLabel": "Unit names, one per line",
-      "addHint": "For example Villa 21, or B2-04. Up to 500 at once.",
+      "addHint": "One per line, for example 52-101 or Clubhouse. Up to 500 at once.",
       "add": "Add units",
       "added": "{count, plural, =0 {No new units} one {1 unit added} other {# units added}}.",
-      "skipped": "{count, plural, one {# already exists} other {# already exist}}: {labels}",
-      "residents": "{count, plural, =0 {No residents} one {1 resident} other {# residents}}"
+      "skipped": "{count, plural, one {# already exists} other {# already exist}}: <labels></labels>",
+      "residents": "{count, plural, =0 {No residents} one {1 resident} other {# residents}}",
+      "search": "Search {count, plural, one {# unit} other {# units}}",
+      "noMatch": "No unit matches.",
+      "range": {
+        "title": "Add buildings",
+        "fromBuilding": "From building",
+        "toBuilding": "To building",
+        "floors": "Floors each",
+        "hint": "Each floor is one unit, named building-floor: building 52 with 4 floors gives 52-101 to 52-401.",
+        "preview": "Adds {count, plural, one {# unit} other {# units}}: <bdi>{first}</bdi> to <bdi>{last}</bdi>.",
+        "tooMany": "That is {count} units. Add at most 500 at once.",
+        "submit": "Add these units"
+      }
     },
     "gates": {
       "title": "Gates",
@@ -310,10 +322,11 @@
       "invalid_email": "Enter a valid email address.",
       "email_taken": "That email already has an account.",
       "invalid_phone": "Enter a valid mobile number, for example 010 1234 5678.",
-      "unit_required": "Choose the resident's unit.",
+      "unit_required": "Enter one of the compound's units, for example 52-101.",
       "not_found": "Not found. It may have been removed.",
       "too_many": "Add at most 500 units at once.",
-      "email_limit": "Too many emails were sent recently. Try again in a few minutes."
+      "email_limit": "Too many emails were sent recently. Try again in a few minutes.",
+      "invalid_range": "Check the numbers: buildings 1 to 9999 (the second not smaller than the first), floors 1 to 20."
     }
   }
 }

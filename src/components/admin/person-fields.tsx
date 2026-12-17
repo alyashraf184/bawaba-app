@@ -2,60 +2,61 @@
 
 import { useTranslations } from "next-intl";
 
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 
-export type UnitOption = { id: string; label: string };
-
-/** Form pieces shared by the invite and edit-person forms. */
-export function UnitSelect({
+/**
+ * The resident's unit: typed, with the compound's units suggested as you go
+ * (a dropdown of hundreds of units is slow to use on a phone). The server
+ * looks the unit up by name, so a typo is refused, never guessed.
+ */
+export function UnitInput({
   units,
   defaultValue,
   label,
 }: {
-  units: UnitOption[];
+  units: string[];
   defaultValue?: string | null;
   label: string;
 }) {
   const t = useTranslations("admin.invite");
   return (
-    <Field id="unitId" label={label}>
-      {/* React empties a form after each send and puts back only the
-          defaults. A <select> takes its default only when first drawn, so a
-          new key draws it again whenever the default changes. */}
-      <NativeSelect
-        key={defaultValue ?? ""}
-        id="unitId"
-        name="unitId"
+    <Field id="unit" label={label} hint={t("unitHint")}>
+      <Input
+        id="unit"
+        name="unit"
+        list="unit-options"
         defaultValue={defaultValue ?? ""}
+        maxLength={50}
         required
-      >
-        <option value="" disabled>
-          {t("chooseUnit")}
-        </option>
+        autoComplete="off"
+      />
+      <datalist id="unit-options">
         {units.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.label}
-          </option>
+          <option key={u} value={u} />
         ))}
-      </NativeSelect>
+      </datalist>
     </Field>
   );
 }
 
+/** Form pieces shared by the invite and edit-person forms. */
 export function Field({
   id,
   label,
+  hint,
   children,
 }: {
   id: string;
   label: string;
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

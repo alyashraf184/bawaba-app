@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { AdminError } from "@/components/admin/admin-error";
-import { Field, UnitSelect, type UnitOption } from "@/components/admin/person-fields";
+import { Field, UnitInput } from "@/components/admin/person-fields";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,11 +15,11 @@ type Person = {
   id: string;
   fullName: string;
   phone: string | null;
-  unitId: string | null;
+  unitLabel: string | null;
   isResident: boolean;
 };
 
-export function EditPersonForm({ person, units }: { person: Person; units: UnitOption[] }) {
+export function EditPersonForm({ person, units }: { person: Person; units: string[] }) {
   const t = useTranslations("admin");
   const [state, formAction, pending] = useActionState(updatePerson, {} satisfies PersonState);
   // After an error, show what was typed; otherwise the saved details.
@@ -40,9 +40,9 @@ export function EditPersonForm({ person, units }: { person: Person; units: UnitO
         />
       </Field>
       {person.isResident && (
-        <UnitSelect
+        <UnitInput
           units={units}
-          defaultValue={v?.unitId ?? person.unitId}
+          defaultValue={v?.unit ?? person.unitLabel}
           label={t("invite.unit")}
         />
       )}

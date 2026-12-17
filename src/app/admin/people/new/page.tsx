@@ -10,10 +10,7 @@ import { InviteForm } from "./invite-form";
 export default async function InvitePage() {
   await requireRole("admin");
   const supabase = await createClient();
-  const { data: units, error } = await supabase
-    .from("units")
-    .select("id, label")
-    .eq("is_active", true);
+  const { data: units, error } = await supabase.from("units").select("label").eq("is_active", true);
   if (error) throw error;
   units.sort(byName((u) => u.label));
 
@@ -25,7 +22,7 @@ export default async function InvitePage() {
       </Link>
       <h1 className="text-2xl font-bold">{t("invite.title")}</h1>
       <p className="text-sm text-muted-foreground">{t("invite.description")}</p>
-      <InviteForm units={units} />
+      <InviteForm units={units.map((u) => u.label)} />
     </main>
   );
 }

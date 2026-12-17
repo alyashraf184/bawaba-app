@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import { AdminError } from "@/components/admin/admin-error";
-import { Field, UnitSelect, type UnitOption } from "@/components/admin/person-fields";
+import { Field, UnitInput } from "@/components/admin/person-fields";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -15,12 +15,12 @@ import { ROLES, type PersonRole } from "@/lib/admin/person";
 import { invitePerson, type InviteState } from "../actions";
 
 /** "Invite another person" starts over with a fresh, empty form. */
-export function InviteForm({ units }: { units: UnitOption[] }) {
+export function InviteForm({ units }: { units: string[] }) {
   const [round, setRound] = useState(0);
   return <InviteRound key={round} units={units} onAnother={() => setRound((r) => r + 1)} />;
 }
 
-function InviteRound({ units, onAnother }: { units: UnitOption[]; onAnother: () => void }) {
+function InviteRound({ units, onAnother }: { units: string[]; onAnother: () => void }) {
   const t = useTranslations();
   const [state, formAction] = useActionState(invitePerson, {} satisfies InviteState);
   const v = state.values ?? {};
@@ -93,7 +93,7 @@ function InviteRound({ units, onAnother }: { units: UnitOption[]; onAnother: () 
       </fieldset>
 
       {role === "resident" && (
-        <UnitSelect units={units} defaultValue={v.unitId} label={t("admin.invite.unit")} />
+        <UnitInput units={units} defaultValue={v.unit} label={t("admin.invite.unit")} />
       )}
 
       <Field id="phone" label={t("admin.invite.phone")}>

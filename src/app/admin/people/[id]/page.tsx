@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { PersonStatusBadge } from "@/components/admin/person-status-badge";
+import { TypedText } from "@/components/typed-text";
 import { personStatus, type PersonRow } from "@/lib/admin/people";
 import { byName } from "@/lib/admin/sort";
 import { requireRole } from "@/lib/auth/session";
@@ -30,7 +31,8 @@ export default async function PersonPage({ params }: PageProps<"/admin/people/[i
   // Residents move only into units in use, but keep showing their current one.
   const units = unitsResult.data
     .filter((u) => u.is_active || u.id === person.unit_id)
-    .sort(byName((u) => u.label));
+    .sort(byName((u) => u.label))
+    .map((u) => u.label);
 
   const [t, format] = await Promise.all([getTranslations(), getFormatter()]);
   const status = personStatus(person);
@@ -45,7 +47,7 @@ export default async function PersonPage({ params }: PageProps<"/admin/people/[i
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4">
           <h1 className="truncate text-2xl font-bold">
-            <bdi>{person.full_name}</bdi>
+            <TypedText>{person.full_name}</TypedText>
           </h1>
           <PersonStatusBadge status={status} />
         </div>
@@ -54,7 +56,7 @@ export default async function PersonPage({ params }: PageProps<"/admin/people/[i
           {person.unit_label && (
             <>
               {" · "}
-              <bdi>{person.unit_label}</bdi>
+              <TypedText>{person.unit_label}</TypedText>
             </>
           )}
         </p>
@@ -83,7 +85,7 @@ export default async function PersonPage({ params }: PageProps<"/admin/people/[i
               id: person.id,
               fullName: person.full_name,
               phone: person.phone,
-              unitId: person.unit_id,
+              unitLabel: person.unit_label,
               isResident: person.role === "resident",
             }}
           />

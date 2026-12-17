@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 
-import { NameRow } from "@/components/admin/name-row";
-import { requireRole } from "@/lib/auth/session";
 import { byName } from "@/lib/admin/sort";
+import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 import { AddUnitsForm } from "./add-units-form";
-import { renameUnit, setUnitActive } from "./actions";
+import { GenerateUnitsForm } from "./generate-units-form";
+import { UnitsList } from "./units-list";
 
 export default async function UnitsPage() {
   await requireRole("admin");
@@ -23,24 +23,26 @@ export default async function UnitsPage() {
       <h1 className="text-2xl font-bold">{t("title")}</h1>
 
       <section className="space-y-3 rounded-xl border p-4">
-        <h2 className="font-semibold">{t("addTitle")}</h2>
-        <AddUnitsForm />
+        <h2 className="font-semibold">{t("range.title")}</h2>
+        <GenerateUnitsForm />
       </section>
 
+      <details className="rounded-xl border p-4">
+        <summary className="cursor-pointer font-semibold">{t("addTitle")}</summary>
+        <div className="pt-3">
+          <AddUnitsForm />
+        </div>
+      </details>
+
       {units.length > 0 && (
-        <ul className="divide-y rounded-xl border">
-          {units.map((unit) => (
-            <NameRow
-              key={unit.id}
-              id={unit.id}
-              name={unit.label}
-              isActive={unit.is_active}
-              detail={t("residents", { count: unit.profiles[0]?.count ?? 0 })}
-              rename={renameUnit}
-              setActive={setUnitActive}
-            />
-          ))}
-        </ul>
+        <UnitsList
+          units={units.map((u) => ({
+            id: u.id,
+            label: u.label,
+            isActive: u.is_active,
+            residents: u.profiles[0]?.count ?? 0,
+          }))}
+        />
       )}
     </main>
   );

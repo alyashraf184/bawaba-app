@@ -29,7 +29,22 @@ export type PersonState = {
   values?: Record<string, string>;
 };
 
-const PERSON_FIELDS = ["fullName", "phone", "unitId"];
+const PERSON_FIELDS = ["fullName", "phone", "unit"];
+
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+/** The unit with this name in the admin's compound (RLS); null if there is none. */
+async function findUnit(
+  supabase: ServerClient,
+  label: string,
+): Promise<{ unit: { id: string; is_active: boolean } | null } | { error: AdminError }> {
+  const { data, error } = await supabase
+    .from("units")
+    .select("id, is_active")
+    .eq("label", label)
+    .maybeSingle();
+  return error ? { error: unexpected("find unit", error) } : { unit: data };
+}
 
 function typedValues(formData: FormData, keys: string[]): Record<string, string> {
   return Object.fromEntries(keys.map((k) => [k, String(formData.get(k) ?? "").slice(0, 300)]));
@@ -60,16 +75,13 @@ export async function invitePerson(_prev: InviteState, formData: FormData): Prom
   if ("error" in fields) return fail(fields.error);
 
   const supabase = await createClient();
-  if (fields.data.unitId) {
+  let unitId: string | null = null;
+  if (fields.data.unitLabel) {
     // New residents go only into units that are in use.
-    const { data: unit, error } = await supabase
-      .from("units")
-      .select("id")
-      .eq("id", fields.data.unitId)
-      .eq("is_active", true)
-      .maybeSingle();
-    if (error) return fail(unexpected("read unit", error));
-    if (!unit) return fail("unit_required");
+    const found = await findUnit(supabase, fields.data.unitLabel);
+    if ("error" in found) return fail(found.error);
+    if (!found.unit?.is_active) return fail("unit_required");
+    unitId = found.unit.id;
   }
 
   const auth = createAdminAuthClient();
@@ -81,7 +93,7 @@ export async function invitePerson(_prev: InviteState, formData: FormData): Prom
     id: userId,
     compound_id: admin.compoundId,
     role: role.data,
-    unit_id: fields.data.unitId,
+    unit_id: unitId,
     full_name: fields.data.fullName,
     phone: fields.data.phone,
   });
@@ -113,7 +125,7 @@ export async function updatePerson(_prev: PersonState, formData: FormData): Prom
   const supabase = await createClient();
   const { data: person, error: readError } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, unit_id")
     .eq("id", id.data)
     .maybeSingle();
   if (readError) return fail(unexpected("read person", readError));
@@ -121,6 +133,15 @@ export async function updatePerson(_prev: PersonState, formData: FormData): Prom
 
   const fields = parsePersonFields(formData, person.role);
   if ("error" in fields) return fail(fields.error);
+  let unitId: string | null = null;
+  if (fields.data.unitLabel) {
+    // A resident moves only into a unit in use, but may stay in their current one.
+    const found = await findUnit(supabase, fields.data.unitLabel);
+    if ("error" in found) return fail(found.error);
+    const { unit } = found;
+    if (!unit || (!unit.is_active && unit.id !== person.unit_id)) return fail("unit_required");
+    unitId = unit.id;
+  }
 
   // Row Level Security stops admins from editing their own profile: zero rows.
   const { data, error } = await supabase
@@ -128,7 +149,7 @@ export async function updatePerson(_prev: PersonState, formData: FormData): Prom
     .update({
       full_name: fields.data.fullName,
       phone: fields.data.phone,
-      unit_id: fields.data.unitId,
+      unit_id: unitId,
     })
     .eq("id", id.data)
     .select("id");

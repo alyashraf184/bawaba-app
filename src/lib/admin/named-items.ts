@@ -1,11 +1,10 @@
 import "server-only";
 
-import { z } from "zod";
-
 import { idSchema } from "@/lib/ids";
 import { createClient } from "@/lib/supabase/server";
 
 import { isUniqueViolation, unexpected, type AdminError } from "./errors";
+import { nameSchema } from "./labels";
 
 /**
  * Units and gates are both "a named thing that can be switched off". These
@@ -14,8 +13,6 @@ import { isUniqueViolation, unexpected, type AdminError } from "./errors";
  * Nothing is ever deleted: switching off keeps history (passes, entries) intact.
  */
 type Table = "units" | "gates";
-
-export const nameSchema = z.string().trim().min(1).max(50);
 
 export type ItemState = {
   error?: AdminError;
