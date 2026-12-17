@@ -23,7 +23,8 @@
     "errors": {
       "invalid": "The email or password is incorrect.",
       "rateLimited": "Too many attempts. Wait a few minutes and try again.",
-      "linkInvalid": "That link has expired or was already used. Sign in, or ask for a new link."
+      "linkInvalid": "That link has expired or was already used. Sign in, or ask for a new link.",
+      "tooManyAttempts": "Too many sign-in attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
     }
   },
   "forgotPassword": {

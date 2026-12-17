@@ -1,10 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { clientIp } from "@/lib/auth/client-ip";
 import { safeNextPath } from "@/lib/auth/routes";
 import { loadSession } from "@/lib/auth/session";
+import { beginSignIn, signInSucceeded } from "@/lib/auth/sign-in-throttle";
 import { createClient } from "@/lib/supabase/server";
 
 const signInSchema = z.object({
@@ -14,7 +17,9 @@ const signInSchema = z.object({
 });
 
 export type SignInState = {
-  error?: "invalid" | "rateLimited" | "unexpected";
+  error?: "invalid" | "tooManyAttempts" | "rateLimited" | "unexpected";
+  /** With tooManyAttempts: whole minutes until the next try is allowed. */
+  retryMinutes?: number;
   email?: string;
 };
 
@@ -29,6 +34,20 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   // form cannot be used to discover which emails have accounts.
   if (!parsed.success) return { error: "invalid", email };
 
+  // SECURITY: limit guessing per email and per visitor IP. Every email gets
+  // the same treatment, so this reveals nothing about which ones exist.
+  const gate = await beginSignIn(parsed.data.email, clientIp(await headers())).catch(
+    (cause: unknown) => (console.error(cause), null),
+  );
+  if (!gate) return { error: "unexpected", email };
+  if (!gate.allowed) {
+    return {
+      error: "tooManyAttempts",
+      retryMinutes: Math.ceil(gate.retryAfterSeconds / 60),
+      email,
+    };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
@@ -42,6 +61,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
     return { error: "unexpected", email };
   }
 
+  await signInSucceeded(parsed.data.email);
   const session = await loadSession(supabase, data.user.id);
   if (session.state !== "active") redirect("/account-unavailable");
   redirect(safeNextPath(parsed.data.next, session.profile.role));

@@ -18,13 +18,15 @@ export function LoginForm({ next, linkInvalid }: { next?: string; linkInvalid: b
   const message =
     state.error === "invalid"
       ? t("signIn.errors.invalid")
-      : state.error === "rateLimited"
-        ? t("signIn.errors.rateLimited")
-        : state.error === "unexpected"
-          ? t("common.unexpectedError")
-          : linkInvalid
-            ? t("signIn.errors.linkInvalid")
-            : null;
+      : state.error === "tooManyAttempts"
+        ? t("signIn.errors.tooManyAttempts", { minutes: state.retryMinutes ?? 15 })
+        : state.error === "rateLimited"
+          ? t("signIn.errors.rateLimited")
+          : state.error === "unexpected"
+            ? t("common.unexpectedError")
+            : linkInvalid
+              ? t("signIn.errors.linkInvalid")
+              : null;
 
   return (
     <form action={formAction} className="space-y-4">
