@@ -610,6 +610,8 @@ export type Database = {
         }[];
       };
       revoke_pass: { Args: { p_pass_id: string }; Returns: undefined };
+      sign_in_begin: { Args: { p_email: string; p_ip: string }; Returns: number };
+      sign_in_succeeded: { Args: { p_email: string }; Returns: undefined };
       start_shift: { Args: { p_gate_id: string }; Returns: string };
       validate_pass: {
         Args: { p_code?: string; p_token?: string };
