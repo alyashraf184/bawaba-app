@@ -77,8 +77,10 @@ export function landingPathFor(session: Session): string {
  * Guard for a role area's layout: returns the profile if the user is signed
  * in, active and has this role; otherwise redirects them where they belong.
  */
-export async function requireRole(role: Role): Promise<Profile> {
+export async function requireRole<R extends Role>(role: R): Promise<Profile & { role: R }> {
   const session = await getSession();
-  if (session.state === "active" && session.profile.role === role) return session.profile;
+  if (session.state === "active" && session.profile.role === role) {
+    return session.profile as Profile & { role: R };
+  }
   redirect(landingPathFor(session));
 }

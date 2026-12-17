@@ -65,8 +65,87 @@
   "areas": {
     "greeting": "Hello, {name}",
     "admin": "Here you will manage units, residents, guards, gates and the entry log.",
-    "resident": "Here you will create visitor passes and share them on WhatsApp.",
     "guard": "Here you will start your shift and scan visitor passes at the gate.",
     "comingSoon": "This part is being built."
+  },
+  "passes": {
+    "title": "Visitor passes",
+    "new": "New pass",
+    "empty": "No passes yet. Create one for your next visitor.",
+    "status": {
+      "upcoming": "Upcoming",
+      "active": "Active",
+      "used": "Used",
+      "revoked": "Cancelled",
+      "expired": "Expired"
+    },
+    "type": {
+      "single": "One entry",
+      "multi": "Several entries"
+    },
+    "validity": "{from} to {until}",
+    "uses": "Entries: {count} of {max}",
+    "usesUnlimited": "Entries: {count}",
+    "form": {
+      "title": "New visitor pass",
+      "visitorName": "Visitor's name",
+      "visitorPhone": "Visitor's mobile (optional)",
+      "visitorPhoneHint": "Lets you send the pass straight to their WhatsApp.",
+      "date": "Visit date",
+      "days": "Number of days",
+      "daysHint": "Up to {max} days.",
+      "type": "Entries allowed",
+      "maxUses": "Maximum entries (optional)",
+      "maxUsesHint": "Leave empty for no limit within the dates.",
+      "note": "Note for the guard (optional)",
+      "noteHint": "For example a car plate or “plumber”.",
+      "submit": "Create pass"
+    },
+    "share": {
+      "title": "Pass ready",
+      "description": "Send it to your visitor now. For safety, this link is shown only once. You can make a new link later from the pass page.",
+      "whatsApp": "Send on WhatsApp",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "code": "Gate code",
+      "done": "Done",
+      "message": "Hello {visitor}, here is your visitor pass for {compound}.\n\nShow it at the gate: {url}\nGate code: {code}\nValid from {from} until {until}."
+    },
+    "detail": {
+      "back": "All passes",
+      "phone": "Mobile",
+      "note": "Note",
+      "created": "Created {date}",
+      "reshare": "Make a new link",
+      "reshareHint": "Lost the link? A new link and code replace the old ones, which stop working.",
+      "revoke": "Cancel pass",
+      "revokeConfirm": "Cancel this pass? The visitor will not be able to enter with it.",
+      "revoked": "The pass was cancelled."
+    },
+    "errors": {
+      "unit_inactive": "Your unit is not active. Contact the management office.",
+      "invalid_visitor_name": "Enter the visitor's name (up to 100 characters).",
+      "invalid_visitor_phone": "Enter a valid mobile number, for example 010 1234 5678.",
+      "invalid_note": "The note can be up to 200 characters.",
+      "invalid_validity_window": "Choose a visit date from today up to 90 days ahead.",
+      "pass_too_long": "A pass can last at most {max} days.",
+      "invalid_max_uses": "Maximum entries must be between 1 and 100.",
+      "short_code_unavailable": "Could not create a code right now. Please try again.",
+      "pass_not_found": "This pass was not found.",
+      "pass_not_active": "This pass can no longer be used, so it cannot be changed."
+    }
+  },
+  "publicPass": {
+    "title": "Visitor pass",
+    "showAtGate": "Show this QR code to the guard, or tell them the gate code.",
+    "visitor": "Visitor",
+    "valid": "Valid",
+    "code": "Gate code",
+    "notUsable": {
+      "used": "This pass has already been used.",
+      "revoked": "This pass was cancelled by your host.",
+      "expired": "This pass has expired."
+    },
+    "notFound": "This pass link is not valid. It may have been replaced by a newer link. Ask your host to send it again."
   }
 }
