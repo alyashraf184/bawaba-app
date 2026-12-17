@@ -13,8 +13,13 @@ export function SharePanel({ share }: { share: ShareData }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    await navigator.clipboard.writeText(share.url);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(share.url);
+      setCopied(true);
+    } catch {
+      // Clipboard blocked (old browser or not HTTPS): let the person copy by hand.
+      window.prompt(t("copy"), share.url);
+    }
   }
 
   return (

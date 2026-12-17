@@ -84,8 +84,8 @@
       "multi": "Several entries"
     },
     "validity": "{from} to {until}",
-    "uses": "Entries: {count} of {max}",
-    "usesUnlimited": "Entries: {count}",
+    "uses": "{count} of {max}",
+    "usesUnlimited": "{count}",
     "form": {
       "title": "New visitor pass",
       "visitorName": "Visitor's name",
@@ -120,7 +120,9 @@
       "reshareHint": "Lost the link? A new link and code replace the old ones, which stop working.",
       "revoke": "Cancel pass",
       "revokeConfirm": "Cancel this pass? The visitor will not be able to enter with it.",
-      "revoked": "The pass was cancelled."
+      "revoked": "The pass was cancelled.",
+      "validity": "Valid",
+      "entries": "Entries"
     },
     "errors": {
       "unit_inactive": "Your unit is not active. Contact the management office.",

@@ -65,3 +65,20 @@ export function passWindow(date: string, days: number, timeZone: string, now: Da
     validUntil: startOfDay(addDays(date, days), timeZone),
   };
 }
+
+/**
+ * How to SHOW a pass's end. Passes end at midnight, which reads as the start
+ * of the next day ("until Saturday 12:00 AM"); show the last minute of the
+ * previous day instead ("until Friday 11:59 PM"). Other times are shown as is.
+ */
+export function displayEnd(until: string | Date, timeZone: string): Date {
+  const end = new Date(until);
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(end);
+  return time === "00:00:00" ? new Date(end.getTime() - 60_000) : end;
+}

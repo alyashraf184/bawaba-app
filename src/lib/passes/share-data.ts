@@ -6,6 +6,7 @@ import { publicEnv } from "@/lib/env";
 
 import { qrDataUrl } from "./qr";
 import { passUrl, whatsAppUrl } from "./share";
+import { displayEnd } from "./time";
 
 /** Everything the "pass ready" panel needs. Holds the raw token: never store it. */
 export type ShareData = {
@@ -21,13 +22,14 @@ export async function buildShareData(input: {
   visitorName: string;
   visitorPhone: string | null;
   compoundName: string;
+  timeZone: string;
   validFrom: string;
   validUntil: string;
 }): Promise<ShareData> {
   const [t, format] = await Promise.all([getTranslations("passes.share"), getFormatter()]);
   const url = passUrl(input.token, publicEnv.NEXT_PUBLIC_APP_URL);
-  const when = (iso: string) =>
-    format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
+  const when = (date: string | Date) =>
+    format.dateTime(new Date(date), { dateStyle: "medium", timeStyle: "short" });
 
   const message = t("message", {
     visitor: input.visitorName,
@@ -35,7 +37,7 @@ export async function buildShareData(input: {
     url,
     code: input.code,
     from: when(input.validFrom),
-    until: when(input.validUntil),
+    until: when(displayEnd(input.validUntil, input.timeZone)),
   });
 
   return {

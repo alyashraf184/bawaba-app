@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
 import { PASS_COLUMNS } from "@/lib/passes/queries";
 import { displayStatus } from "@/lib/passes/status";
+import { displayEnd } from "@/lib/passes/time";
 import { createClient } from "@/lib/supabase/server";
 
 import { PassActions } from "./pass-actions";
@@ -18,7 +19,7 @@ export default async function PassPage({
   params,
   searchParams,
 }: PageProps<"/resident/passes/[id]">) {
-  await requireRole("resident");
+  const profile = await requireRole("resident");
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
 
@@ -33,8 +34,8 @@ export default async function PassPage({
   if (!pass) notFound();
 
   const [t, format] = await Promise.all([getTranslations("passes"), getFormatter()]);
-  const when = (iso: string) =>
-    format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
+  const when = (date: string | Date) =>
+    format.dateTime(new Date(date), { dateStyle: "medium", timeStyle: "short" });
   const status = displayStatus(pass, new Date());
   const justRevoked = (await searchParams).revoked === "1" && status === "revoked";
 
@@ -65,13 +66,18 @@ export default async function PassPage({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{t("form.type")}</dt>
             <dd>{t(`type.${pass.pass_type}`)}</dd>
-            <dt className="text-muted-foreground">{t("form.date")}</dt>
-            <dd>{t("validity", { from: when(pass.valid_from), until: when(pass.valid_until) })}</dd>
+            <dt className="text-muted-foreground">{t("detail.validity")}</dt>
+            <dd>
+              {t("validity", {
+                from: when(pass.valid_from),
+                until: when(displayEnd(pass.valid_until, profile.compound.timeZone)),
+              })}
+            </dd>
             <dt className="text-muted-foreground">{t("share.code")}</dt>
             <dd className="font-mono" dir="ltr">
               {pass.short_code}
             </dd>
-            <dt className="text-muted-foreground">{t("form.maxUses")}</dt>
+            <dt className="text-muted-foreground">{t("detail.entries")}</dt>
             <dd>
               {pass.max_uses === null
                 ? t("usesUnlimited", { count: pass.uses_count })
@@ -95,7 +101,9 @@ export default async function PassPage({
           <p className="text-xs text-muted-foreground">
             {t("detail.created", { date: when(pass.created_at) })}
           </p>
-          {(status === "active" || status === "upcoming") && <PassActions passId={pass.id} />}
+          {(status === "active" || status === "upcoming") && (
+            <PassActions passId={pass.id} maxDays={profile.compound.maxPassDays} />
+          )}
         </CardContent>
       </Card>
     </main>

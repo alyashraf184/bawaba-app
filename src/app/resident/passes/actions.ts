@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
 import { passErrorFrom, type PassError } from "@/lib/passes/errors";
-import { getMyCompound } from "@/lib/passes/queries";
 import { normalizePhone } from "@/lib/passes/share";
 import { buildShareData, type ShareData } from "@/lib/passes/share-data";
 import { passWindow, todayIn } from "@/lib/passes/time";
@@ -37,7 +36,11 @@ const newPassSchema = z
         .optional(),
     ),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_validity_window"),
-    days: z.coerce.number().int("pass_too_long").min(1, "pass_too_long").max(365, "pass_too_long"),
+    days: z.coerce
+      .number("invalid_validity_window")
+      .int("invalid_validity_window")
+      .min(1, "invalid_validity_window")
+      .max(365, "pass_too_long"),
     passType: z.enum(["single", "multi"], "invalid_max_uses"),
     maxUses: optionalText.pipe(
       z
@@ -67,12 +70,12 @@ export async function createPass(
   if (!parsed.success) return { error: passErrorFrom(parsed.error.issues[0]?.message), values };
   const input = parsed.data;
 
-  const compound = await getMyCompound(profile.compoundId);
+  const { compound } = profile;
   const now = new Date();
-  if (input.date < todayIn(compound.time_zone, now)) {
+  if (input.date < todayIn(compound.timeZone, now)) {
     return { error: "invalid_validity_window", values };
   }
-  const { validFrom, validUntil } = passWindow(input.date, input.days, compound.time_zone, now);
+  const { validFrom, validUntil } = passWindow(input.date, input.days, compound.timeZone, now);
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -96,6 +99,7 @@ export async function createPass(
       visitorName: input.visitorName,
       visitorPhone: input.visitorPhone ?? null,
       compoundName: compound.name,
+      timeZone: compound.timeZone,
       validFrom: validFrom.toISOString(),
       validUntil: validUntil.toISOString(),
     }),
@@ -113,17 +117,16 @@ export async function resharePass(
   if (!passId.success) return { error: "pass_not_found" };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("reshare_pass", { p_pass_id: passId.data }).single();
-  if (error) return { error: logged(passErrorFrom(error.message), error) };
-
-  const [{ data: pass }, compound] = await Promise.all([
+  // The pass details do not change on re-share, so read them at the same time.
+  const [{ data, error }, { data: pass }] = await Promise.all([
+    supabase.rpc("reshare_pass", { p_pass_id: passId.data }).single(),
     supabase
       .from("visitor_passes")
       .select("visitor_name, visitor_phone, valid_from, valid_until")
       .eq("id", passId.data)
-      .single(),
-    getMyCompound(profile.compoundId),
+      .maybeSingle(),
   ]);
+  if (error) return { error: logged(passErrorFrom(error.message), error) };
   if (!pass) return { error: "pass_not_found" };
 
   revalidatePath(`/resident/passes/${passId.data}`);
@@ -133,7 +136,8 @@ export async function resharePass(
       code: data.short_code,
       visitorName: pass.visitor_name,
       visitorPhone: pass.visitor_phone,
-      compoundName: compound.name,
+      compoundName: profile.compound.name,
+      timeZone: profile.compound.timeZone,
       validFrom: pass.valid_from,
       validUntil: pass.valid_until,
     }),

@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { PASS_COLUMNS } from "@/lib/passes/queries";
 import { displayStatus } from "@/lib/passes/status";
+import { displayEnd } from "@/lib/passes/time";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ResidentHome() {
-  await requireRole("resident");
+  const profile = await requireRole("resident");
   const supabase = await createClient();
   // Row Level Security returns only this resident's unit's passes.
   const { data: passes, error } = await supabase
@@ -21,8 +22,8 @@ export default async function ResidentHome() {
 
   const [t, format] = await Promise.all([getTranslations("passes"), getFormatter()]);
   const now = new Date();
-  const when = (iso: string) =>
-    format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
+  const when = (date: string | Date) =>
+    format.dateTime(new Date(date), { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-6">
@@ -46,7 +47,10 @@ export default async function ResidentHome() {
                 <div className="min-w-0 space-y-1">
                   <p className="truncate font-medium">{pass.visitor_name}</p>
                   <p className="text-sm text-muted-foreground">
-                    {t("validity", { from: when(pass.valid_from), until: when(pass.valid_until) })}
+                    {t("validity", {
+                      from: when(pass.valid_from),
+                      until: when(displayEnd(pass.valid_until, profile.compound.timeZone)),
+                    })}
                   </p>
                   <p className="text-sm text-muted-foreground">{t(`type.${pass.pass_type}`)}</p>
                 </div>

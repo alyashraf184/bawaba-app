@@ -13,6 +13,7 @@ export type Profile = {
   role: Role;
   unitId: string | null;
   fullName: string;
+  compound: { name: string; timeZone: string; maxPassDays: number };
 };
 
 export type Session =
@@ -24,18 +25,22 @@ export type Session =
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
 /**
- * Reads a signed-in user's profile through Row Level Security (users can
- * always read their own row, even when disabled, so we can tell them why).
+ * Reads a signed-in user's profile, with their compound's settings in the
+ * same query, through Row Level Security (users can always read their own
+ * row, even when disabled, so we can tell them why).
  */
 export async function loadSession(supabase: ServerClient, userId: string): Promise<Session> {
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, compound_id, role, unit_id, full_name, status")
+    .select(
+      "id, compound_id, role, unit_id, full_name, status, compounds(name, time_zone, max_pass_duration_days)",
+    )
     .eq("id", userId)
     .maybeSingle();
 
   if (error) throw error;
-  if (!profile || profile.status !== "active") return { state: "unavailable" };
+  if (!profile || profile.status !== "active" || !profile.compounds)
+    return { state: "unavailable" };
 
   return {
     state: "active",
@@ -45,6 +50,11 @@ export async function loadSession(supabase: ServerClient, userId: string): Promi
       role: profile.role,
       unitId: profile.unit_id,
       fullName: profile.full_name,
+      compound: {
+        name: profile.compounds.name,
+        timeZone: profile.compounds.time_zone,
+        maxPassDays: profile.compounds.max_pass_duration_days,
+      },
     },
   };
 }
@@ -74,8 +84,9 @@ export function landingPathFor(session: Session): string {
 }
 
 /**
- * Guard for a role area's layout: returns the profile if the user is signed
- * in, active and has this role; otherwise redirects them where they belong.
+ * Guard for every role page and layout: returns the profile if the user is
+ * signed in, active and has this role; otherwise redirects them where they
+ * belong.
  */
 export async function requireRole<R extends Role>(role: R): Promise<Profile & { role: R }> {
   const session = await getSession();

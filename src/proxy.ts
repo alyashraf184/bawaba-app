@@ -8,8 +8,8 @@ import { updateSession } from "@/lib/supabase/proxy";
  * 1. Keep the login session fresh (rotate tokens, rewrite the cookie).
  * 2. Send signed-out visitors away from protected pages early.
  *
- * This is only a quick pre-check. The real role check is in each area's
- * layout (requireRole), and the database enforces Row Level Security too.
+ * This is only a quick pre-check. The real role check is requireRole() in
+ * every role page and layout, and the database enforces Row Level Security.
  */
 export async function proxy(request: NextRequest) {
   const { response, userId } = await updateSession(request);

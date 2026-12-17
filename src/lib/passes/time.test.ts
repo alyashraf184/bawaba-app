@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, passWindow, startOfDay, todayIn } from "./time";
+import { addDays, displayEnd, passWindow, startOfDay, todayIn } from "./time";
 
 const CAIRO = "Africa/Cairo";
 
@@ -45,5 +45,20 @@ describe("passWindow", () => {
     const w = passWindow("2026-12-20", 3, CAIRO, now);
     expect(w.validFrom.toISOString()).toBe("2026-12-19T22:00:00.000Z");
     expect(w.validUntil.toISOString()).toBe("2026-12-22T22:00:00.000Z");
+  });
+});
+
+describe("displayEnd", () => {
+  it("shows a midnight end as the last minute of the day before", () => {
+    // 2026-12-18 00:00 in Cairo
+    expect(displayEnd("2026-12-17T22:00:00Z", CAIRO).toISOString()).toBe(
+      "2026-12-17T21:59:00.000Z",
+    );
+  });
+
+  it("leaves other times alone", () => {
+    expect(displayEnd("2026-12-17T10:30:00Z", CAIRO).toISOString()).toBe(
+      "2026-12-17T10:30:00.000Z",
+    );
   });
 });

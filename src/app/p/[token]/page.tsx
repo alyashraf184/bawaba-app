@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getTimeZone, getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { qrDataUrl } from "@/lib/passes/qr";
 import { displayStatus } from "@/lib/passes/status";
+import { displayEnd } from "@/lib/passes/time";
 import { createClient } from "@/lib/supabase/server";
 
 // SECURITY: pass pages must never show up in search engines.
@@ -28,9 +29,13 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
 
   const status = data ? displayStatus(data, new Date()) : null;
   const usable = status === "active" || status === "upcoming";
-  const format = await getFormatter();
-  const when = (iso: string) =>
-    format.dateTime(new Date(iso), { dateStyle: "full", timeStyle: "short" });
+  const [format, timeZone, tp] = await Promise.all([
+    getFormatter(),
+    getTimeZone(),
+    getTranslations("passes"),
+  ]);
+  const when = (date: string | Date) =>
+    format.dateTime(new Date(date), { dateStyle: "full", timeStyle: "short" });
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
@@ -51,9 +56,10 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
               <dd className="font-medium">{data.visitor_name}</dd>
               <dt className="text-muted-foreground">{t("valid")}</dt>
               <dd>
-                {when(data.valid_from)}
-                <br />
-                {when(data.valid_until)}
+                {tp("validity", {
+                  from: when(data.valid_from),
+                  until: when(displayEnd(data.valid_until, timeZone)),
+                })}
               </dd>
             </dl>
             {usable && data.short_code ? (

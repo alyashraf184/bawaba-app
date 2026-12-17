@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { resharePass, revokePass, type PassActionState } from "../actions";
 
 /** "Make a new link" and "Cancel pass" for a pass that can still be used. */
-export function PassActions({ passId }: { passId: string }) {
+export function PassActions({ passId, maxDays }: { passId: string; maxDays: number }) {
   const t = useTranslations("passes.detail");
   const [reshared, reshareAction, resharing] = useActionState(
     resharePass,
@@ -26,7 +26,7 @@ export function PassActions({ passId }: { passId: string }) {
 
   return (
     <div className="space-y-4">
-      {error && <PassError error={error} />}
+      {error && <PassError error={error} maxDays={maxDays} />}
       <form action={reshareAction} className="space-y-2">
         <input type="hidden" name="passId" value={passId} />
         <p className="text-sm text-muted-foreground">{t("reshareHint")}</p>
