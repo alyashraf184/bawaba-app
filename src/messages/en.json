@@ -62,11 +62,6 @@
     "resident": "Resident",
     "guard": "Guard"
   },
-  "areas": {
-    "greeting": "Hello, {name}",
-    "admin": "Here you will manage units, residents, guards, gates and the entry log.",
-    "comingSoon": "This part is being built."
-  },
   "passes": {
     "title": "Visitor passes",
     "new": "New pass",
@@ -206,6 +201,118 @@
       "no_active_shift": "Your shift has ended. Start a shift to check passes.",
       "gate_not_found": "That gate is not available. Choose another.",
       "not_a_pass": "That QR code is not a visitor pass."
+    }
+  },
+  "admin": {
+    "nav": {
+      "label": "Admin sections",
+      "overview": "Overview",
+      "log": "Entry log",
+      "people": "People",
+      "units": "Units",
+      "gates": "Gates"
+    },
+    "overview": {
+      "title": "Today at a glance",
+      "grantedToday": "Entries allowed today",
+      "deniedToday": "Entries denied today",
+      "activePasses": "Passes valid now",
+      "pendingInvites": "Invitations not yet accepted",
+      "onShift": "Guards on shift",
+      "noneOnShift": "No guard is on shift.",
+      "guardAt": "<bdi>{name}</bdi> · <bdi>{gate}</bdi>",
+      "since": "since {time}"
+    },
+    "log": {
+      "title": "Entry log",
+      "date": "Date",
+      "gate": "Gate",
+      "allGates": "All gates",
+      "result": "Result",
+      "allResults": "All results",
+      "show": "Show",
+      "empty": "No entries for this day.",
+      "time": "Time",
+      "guard": "Guard",
+      "visitor": "Visitor",
+      "unit": "Unit",
+      "method": "Method",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "people": {
+      "title": "People",
+      "invite": "Invite someone",
+      "status": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "pending": "Invited"
+      },
+      "never": "Never signed in",
+      "lastSignIn": "Last sign-in {date}",
+      "you": "You",
+      "search": "Search by name, email or unit",
+      "noMatch": "Nobody matches."
+    },
+    "invite": {
+      "title": "Invite someone",
+      "description": "They get an email with a link to choose their password. The link works once and expires in one hour.",
+      "email": "Email",
+      "fullName": "Full name",
+      "role": "Role",
+      "unit": "Unit",
+      "chooseUnit": "Choose a unit",
+      "phone": "Mobile (optional)",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {email}.",
+      "another": "Invite another person"
+    },
+    "person": {
+      "back": "All people",
+      "save": "Save changes",
+      "saved": "Saved.",
+      "disable": "Disable account",
+      "enable": "Enable account",
+      "disableConfirm": "Disable this account? They will be signed out of the app on their next action and cannot sign in again until enabled.",
+      "resend": "Send the invitation again",
+      "resent": "Invitation sent again.",
+      "self": "This is your own account. Another admin must change it, so nobody locks themselves out by mistake."
+    },
+    "units": {
+      "title": "Units",
+      "addTitle": "Add units",
+      "addLabel": "Unit names, one per line",
+      "addHint": "For example Villa 21, or B2-04. Up to 500 at once.",
+      "add": "Add units",
+      "added": "{count, plural, =0 {No new units} one {1 unit added} other {# units added}}.",
+      "skipped": "{count, plural, one {# already exists} other {# already exist}}: {labels}",
+      "residents": "{count, plural, =0 {No residents} one {1 resident} other {# residents}}"
+    },
+    "gates": {
+      "title": "Gates",
+      "addLabel": "New gate name",
+      "add": "Add gate"
+    },
+    "row": {
+      "name": "Name",
+      "save": "Save",
+      "inactive": "Inactive",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "saved": "Saved."
+    },
+    "errors": {
+      "label_taken": "That name is already used.",
+      "invalid_label": "Names are 1 to 50 characters.",
+      "invalid_name": "Enter a name (up to 100 characters).",
+      "invalid_email": "Enter a valid email address.",
+      "email_taken": "That email already has an account.",
+      "invalid_phone": "Enter a valid mobile number, for example 010 1234 5678.",
+      "unit_required": "Choose the resident's unit.",
+      "not_found": "Not found. It may have been removed.",
+      "too_many": "Add at most 500 units at once.",
+      "email_limit": "Too many emails were sent recently. Try again in a few minutes."
     }
   }
 }

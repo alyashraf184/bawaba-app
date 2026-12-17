@@ -1,0 +1,186 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import {
+  inviteErrorFrom,
+  isUniqueViolation,
+  unexpected,
+  type AdminError,
+} from "@/lib/admin/errors";
+import { parsePersonFields, ROLES } from "@/lib/admin/person";
+import { requireRole } from "@/lib/auth/session";
+import { idSchema } from "@/lib/ids";
+import { createAdminAuthClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+export type InviteState = {
+  error?: AdminError;
+  sentTo?: string;
+  /** What the admin typed, so a failed attempt does not wipe the form. */
+  values?: Record<string, string>;
+};
+
+export type PersonState = {
+  error?: AdminError;
+  saved?: boolean;
+  /** What the admin typed, returned on an error so the form keeps it. */
+  values?: Record<string, string>;
+};
+
+const PERSON_FIELDS = ["fullName", "phone", "unitId"];
+
+function typedValues(formData: FormData, keys: string[]): Record<string, string> {
+  return Object.fromEntries(keys.map((k) => [k, String(formData.get(k) ?? "").slice(0, 300)]));
+}
+
+const emailSchema = z.email().max(254);
+
+/** Postgres "foreign key violation": here, a unit that is not in this compound. */
+function isForeignKeyViolation(error: { code?: string } | null): boolean {
+  return error?.code === "23503";
+}
+
+/**
+ * Invites a new person: Supabase Auth creates their login and emails them a
+ * one-time link; then their profile (compound, role, unit) is saved with the
+ * admin's OWN client, so Row Level Security and the audit log apply.
+ */
+export async function invitePerson(_prev: InviteState, formData: FormData): Promise<InviteState> {
+  const admin = await requireRole("admin");
+  const values = typedValues(formData, ["email", "role", ...PERSON_FIELDS]);
+  const fail = (error: AdminError): InviteState => ({ error, values });
+
+  const email = emailSchema.safeParse(values.email?.trim().toLowerCase());
+  if (!email.success) return fail("invalid_email");
+  const role = z.enum(ROLES).safeParse(values.role);
+  if (!role.success) return fail("unexpected");
+  const fields = parsePersonFields(formData, role.data);
+  if ("error" in fields) return fail(fields.error);
+
+  const supabase = await createClient();
+  if (fields.data.unitId) {
+    // New residents go only into units that are in use.
+    const { data: unit, error } = await supabase
+      .from("units")
+      .select("id")
+      .eq("id", fields.data.unitId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (error) return fail(unexpected("read unit", error));
+    if (!unit) return fail("unit_required");
+  }
+
+  const auth = createAdminAuthClient();
+  const { data: invited, error: inviteError } = await auth.inviteUserByEmail(email.data);
+  if (inviteError) return fail(inviteErrorFrom(inviteError));
+  const userId = invited.user.id;
+
+  const { error: profileError } = await supabase.from("profiles").insert({
+    id: userId,
+    compound_id: admin.compoundId,
+    role: role.data,
+    unit_id: fields.data.unitId,
+    full_name: fields.data.fullName,
+    phone: fields.data.phone,
+  });
+  if (profileError) {
+    // The login already had a profile: the person was invited before (maybe
+    // by another compound) and has not accepted yet. Leave their account alone.
+    if (isUniqueViolation(profileError)) return fail("email_taken");
+    // Otherwise remove the login we just made, so no account without a
+    // profile is left behind.
+    const { error: cleanupError } = await auth.deleteUser(userId);
+    if (cleanupError) unexpected("remove half-made invite", cleanupError);
+    if (isForeignKeyViolation(profileError)) return fail("unit_required");
+    return fail(unexpected("save invited profile", profileError));
+  }
+
+  revalidatePath("/admin/people");
+  revalidatePath("/admin");
+  return { sentTo: email.data };
+}
+
+/** Saves a person's name, mobile and (for residents) unit. Their role stays. */
+export async function updatePerson(_prev: PersonState, formData: FormData): Promise<PersonState> {
+  await requireRole("admin");
+  const values = typedValues(formData, PERSON_FIELDS);
+  const fail = (error: AdminError): PersonState => ({ error, values });
+  const id = idSchema.safeParse(formData.get("id"));
+  if (!id.success) return fail("not_found");
+
+  const supabase = await createClient();
+  const { data: person, error: readError } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (readError) return fail(unexpected("read person", readError));
+  if (!person) return fail("not_found");
+
+  const fields = parsePersonFields(formData, person.role);
+  if ("error" in fields) return fail(fields.error);
+
+  // Row Level Security stops admins from editing their own profile: zero rows.
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({
+      full_name: fields.data.fullName,
+      phone: fields.data.phone,
+      unit_id: fields.data.unitId,
+    })
+    .eq("id", id.data)
+    .select("id");
+  if (isForeignKeyViolation(error)) return fail("unit_required");
+  if (error) return fail(unexpected("update person", error));
+  if (!data.length) return fail("not_found");
+
+  revalidatePath("/admin/people", "layout");
+  return { saved: true };
+}
+
+/** Disables or re-enables an account. A disabled person is locked out on their next request. */
+export async function setPersonStatus(
+  _prev: PersonState,
+  formData: FormData,
+): Promise<PersonState> {
+  await requireRole("admin");
+  const id = idSchema.safeParse(formData.get("id"));
+  const status = z.enum(["active", "disabled"]).safeParse(formData.get("status"));
+  if (!id.success || !status.success) return { error: "not_found" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ status: status.data })
+    .eq("id", id.data)
+    .select("id");
+  if (error) return { error: unexpected("set person status", error) };
+  if (!data.length) return { error: "not_found" };
+
+  revalidatePath("/admin/people", "layout");
+  return {};
+}
+
+/**
+ * Sends a pending invitation again (links expire after an hour). The database
+ * function checks the person is in this compound and has not accepted yet,
+ * and records the resend in the audit log.
+ */
+export async function resendInvite(_prev: PersonState, formData: FormData): Promise<PersonState> {
+  await requireRole("admin");
+  const id = idSchema.safeParse(formData.get("id"));
+  if (!id.success) return { error: "not_found" };
+
+  const supabase = await createClient();
+  const { data: email, error } = await supabase.rpc("admin_prepare_invite_resend", {
+    p_person_id: id.data,
+  });
+  if (error?.code === "P0002") return { error: "not_found" };
+  if (error) return { error: unexpected("prepare invite resend", error) };
+
+  const { error: inviteError } = await createAdminAuthClient().inviteUserByEmail(email);
+  if (inviteError) return { error: inviteErrorFrom(inviteError) };
+  return { saved: true };
+}
