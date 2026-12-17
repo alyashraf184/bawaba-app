@@ -3,7 +3,7 @@
 Gate access for residential compounds. Residents create visitor passes and share them on WhatsApp,
 guards scan them at the gate, and management sees every entry. Arabic and English, mobile-first.
 
-> Status: **M2 – sign-in**. Database, sign-in, invitations, password reset and role areas are in place. Visitor-pass screens come next.
+> Status: **M3 – resident passes**. Residents create visitor passes, share them on WhatsApp, re-share and cancel them. The guard scanner comes next.
 
 ## Setup on a fresh machine (Windows)
 
