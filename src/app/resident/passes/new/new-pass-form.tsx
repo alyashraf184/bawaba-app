@@ -16,8 +16,8 @@ import { createPass, type PassActionState } from "../actions";
 export function NewPassForm({ today, maxDays }: { today: string; maxDays: number }) {
   const t = useTranslations("passes");
   const [state, formAction] = useActionState(createPass, {} satisfies PassActionState);
-  const [passType, setPassType] = useState<"single" | "multi">("single");
   const v = state.values ?? {};
+  const [passType, setPassType] = useState<"single" | "multi">("single");
 
   if (state.share) {
     return (
@@ -92,7 +92,9 @@ export function NewPassForm({ today, maxDays }: { today: string; maxDays: number
                 type="radio"
                 name="passType"
                 value={type}
-                checked={passType === type}
+                // Not "checked": React empties a form after each send and
+                // puts back only the defaults, so the default follows the choice.
+                defaultChecked={passType === type}
                 onChange={() => setPassType(type)}
               />
               {t(`type.${type}`)}
