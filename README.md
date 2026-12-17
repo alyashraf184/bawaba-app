@@ -61,8 +61,13 @@ Emails (invitations, password resets) are not really sent locally. Read them in 
 Mailpit, at http://127.0.0.1:54324. To try an invitation: sign in as `admin@demo.test`, open People,
 Invite someone, then open the email in Mailpit.
 
-Before going live, connect a real email provider (Supabase: Authentication, Emails, SMTP settings).
-Supabase's built-in sender allows only a few emails per hour and is meant for testing.
+Before going live:
+
+- Connect a real email provider (Supabase: Authentication, Emails, SMTP settings).
+  Supabase's built-in sender allows only a few emails per hour and is meant for testing.
+- Raise Supabase's per-IP sign-in and token-refresh limits (Supabase: Authentication, Rate Limits).
+  Every request reaches Supabase from our server, so those limits are shared by ALL users. The app
+  limits guessing itself, per email and per visitor (see "Sign-in throttle" in CLAUDE.md).
 
 ## Scripts
 
