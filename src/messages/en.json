@@ -300,7 +300,8 @@
         "preview": "Adds {count, plural, one {# unit} other {# units}}: <bdi>{first}</bdi> to <bdi>{last}</bdi>.",
         "tooMany": "That is {count} units. Add at most 500 at once.",
         "submit": "Add these units"
-      }
+      },
+      "showing": "Showing {shown} of {total}. Type above to find a unit."
     },
     "gates": {
       "title": "Gates",
