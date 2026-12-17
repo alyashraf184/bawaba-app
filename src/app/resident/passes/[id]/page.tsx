@@ -2,12 +2,12 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { z } from "zod";
 
 import { PassStatusBadge } from "@/components/passes/pass-status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
+import { idSchema } from "@/lib/ids";
 import { PASS_COLUMNS } from "@/lib/passes/queries";
 import { displayStatus } from "@/lib/passes/status";
 import { displayEnd } from "@/lib/passes/time";
@@ -20,7 +20,7 @@ export default async function PassPage({
   searchParams,
 }: PageProps<"/resident/passes/[id]">) {
   const profile = await requireRole("resident");
-  const id = z.uuid().safeParse((await params).id);
+  const id = idSchema.safeParse((await params).id);
   if (!id.success) notFound();
 
   const supabase = await createClient();

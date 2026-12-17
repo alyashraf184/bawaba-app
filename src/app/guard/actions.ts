@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
 import { tokenFromScan } from "@/lib/guard/scan-input";
+import { idSchema } from "@/lib/ids";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -49,7 +50,7 @@ export type ShiftState = { error?: "gate_not_found" | "unexpected" };
 
 export async function startShift(_prev: ShiftState, formData: FormData): Promise<ShiftState> {
   await requireRole("guard");
-  const gateId = z.uuid().safeParse(formData.get("gateId"));
+  const gateId = idSchema.safeParse(formData.get("gateId"));
   if (!gateId.success) return { error: "gate_not_found" };
 
   const supabase = await createClient();

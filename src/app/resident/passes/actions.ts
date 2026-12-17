@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
+import { idSchema } from "@/lib/ids";
 import { passErrorFrom, type PassError } from "@/lib/passes/errors";
 import { normalizePhone } from "@/lib/passes/share";
 import { buildShareData, type ShareData } from "@/lib/passes/share-data";
@@ -106,14 +107,12 @@ export async function createPass(
   };
 }
 
-const passIdSchema = z.uuid();
-
 export async function resharePass(
   _prev: PassActionState,
   formData: FormData,
 ): Promise<PassActionState> {
   const profile = await requireRole("resident");
-  const passId = passIdSchema.safeParse(formData.get("passId"));
+  const passId = idSchema.safeParse(formData.get("passId"));
   if (!passId.success) return { error: "pass_not_found" };
 
   const supabase = await createClient();
@@ -149,7 +148,7 @@ export async function revokePass(
   formData: FormData,
 ): Promise<PassActionState> {
   await requireRole("resident");
-  const passId = passIdSchema.safeParse(formData.get("passId"));
+  const passId = idSchema.safeParse(formData.get("passId"));
   if (!passId.success) return { error: "pass_not_found" };
 
   const supabase = await createClient();
