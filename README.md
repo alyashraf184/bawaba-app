@@ -3,7 +3,7 @@
 Gate access for residential compounds. Residents create visitor passes and share them on WhatsApp,
 guards scan them at the gate, and management sees every entry. Arabic and English, mobile-first.
 
-> Status: **M0 – foundation**. App shell, i18n and tooling are in place. Database, auth and features come next.
+> Status: **M1 – database**. Schema, security rules, pass checker and tests are in place. Login and screens come next.
 
 ## Setup on a fresh machine (Windows)
 
@@ -45,6 +45,9 @@ cp .env.example .env.local
 
 Fill in the values from `npx supabase status`. `.env.local` is git-ignored. Never commit real keys.
 
+`npm run db:start` also loads sample data (`supabase/seed.sql`): the Demo compound, 3 gates, 20 units and test accounts
+(`admin@`, `resident1-3@`, `guard1-3@demo.test`, password `Bawaba-dev-2026`). These accounts exist only in your local database.
+
 ### 5. Run the app
 
 ```bash
@@ -63,6 +66,9 @@ Open http://localhost:3000.
 | `npm test`                                   | Unit tests (Vitest)                              |
 | `npm run format`                             | Format all files with Prettier                   |
 | `npm run db:start` / `db:stop` / `db:status` | Local Supabase stack                             |
+| `npm run db:reset`                           | Rebuild the local DB from migrations + seed      |
+| `npm run db:types`                           | Regenerate `src/types/database.ts`               |
+| `npm run test:db`                            | Reset local DB, run DB + simultaneous-scan tests |
 
 ## Project layout
 
