@@ -1,9 +1,61 @@
-import { RoleAreaPlaceholder } from "@/components/role-area-placeholder";
-import { requireRole } from "@/lib/auth/session";
+import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
 
-// Every page checks the role itself: a layout alone is not enough, because
-// Next.js does not re-run layouts when moving between pages under them.
+import { PassStatusBadge } from "@/components/passes/pass-status-badge";
+import { Button } from "@/components/ui/button";
+import { requireRole } from "@/lib/auth/session";
+import { PASS_COLUMNS } from "@/lib/passes/queries";
+import { displayStatus } from "@/lib/passes/status";
+import { createClient } from "@/lib/supabase/server";
+
 export default async function ResidentHome() {
-  const profile = await requireRole("resident");
-  return <RoleAreaPlaceholder profile={profile} />;
+  await requireRole("resident");
+  const supabase = await createClient();
+  // Row Level Security returns only this resident's unit's passes.
+  const { data: passes, error } = await supabase
+    .from("visitor_passes")
+    .select(PASS_COLUMNS)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw error;
+
+  const [t, format] = await Promise.all([getTranslations("passes"), getFormatter()]);
+  const now = new Date();
+  const when = (iso: string) =>
+    format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
+
+  return (
+    <main className="mx-auto max-w-3xl space-y-4 p-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <Button asChild>
+          <Link href="/resident/passes/new">{t("new")}</Link>
+        </Button>
+      </div>
+
+      {passes.length === 0 ? (
+        <p className="text-muted-foreground">{t("empty")}</p>
+      ) : (
+        <ul className="divide-y rounded-xl border">
+          {passes.map((pass) => (
+            <li key={pass.id}>
+              <Link
+                href={`/resident/passes/${pass.id}`}
+                className="flex items-start justify-between gap-4 p-4 hover:bg-muted/50"
+              >
+                <div className="min-w-0 space-y-1">
+                  <p className="truncate font-medium">{pass.visitor_name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t("validity", { from: when(pass.valid_from), until: when(pass.valid_until) })}
+                  </p>
+                  <p className="text-sm text-muted-foreground">{t(`type.${pass.pass_type}`)}</p>
+                </div>
+                <PassStatusBadge status={displayStatus(pass, now)} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
 }
