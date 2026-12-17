@@ -3,7 +3,7 @@
 Gate access for residential compounds. Residents create visitor passes and share them on WhatsApp,
 guards scan them at the gate, and management sees every entry. Arabic and English, mobile-first.
 
-> Status: **M4 – guard scanner**. Residents create and share passes; guards start a shift at a gate and check passes by camera or 6-digit code. Admin screens come next.
+> Status: **M5 – admin screens**. Residents create and share passes; guards start a shift at a gate and check passes by camera or 6-digit code; admins see today's numbers and the entry log, invite people and manage units and gates.
 
 ## Setup on a fresh machine (Windows)
 
@@ -58,7 +58,11 @@ Open http://localhost:3000. You land on the sign-in page; each test account goes
 (`/admin`, `/resident` or `/guard`).
 
 Emails (invitations, password resets) are not really sent locally. Read them in the local test inbox,
-Mailpit, at http://127.0.0.1:54324.
+Mailpit, at http://127.0.0.1:54324. To try an invitation: sign in as `admin@demo.test`, open People,
+Invite someone, then open the email in Mailpit.
+
+Before going live, connect a real email provider (Supabase: Authentication, Emails, SMTP settings).
+Supabase's built-in sender allows only a few emails per hour and is meant for testing.
 
 ## Scripts
 
