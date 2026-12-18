@@ -11,9 +11,13 @@ const SECTIONS = [
   { href: "/admin/people", key: "people" },
   { href: "/admin/units", key: "units" },
   { href: "/admin/gates", key: "gates" },
+  { href: "/admin/settings", key: "settings" },
 ] as const;
 
-/** Section tabs under the header. Scrolls sideways on narrow phones. */
+/**
+ * Section tabs under the header. Scrolls sideways on narrow phones, and
+ * brings the current tab into view so the admin can see where they are.
+ */
 export function AdminNav() {
   const t = useTranslations("admin.nav");
   const pathname = usePathname();
@@ -27,6 +31,7 @@ export function AdminNav() {
             <li key={href}>
               <Link
                 href={href}
+                ref={current ? scrollIntoView : undefined}
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "block border-b-2 px-3 py-3 text-sm whitespace-nowrap",
@@ -43,4 +48,8 @@ export function AdminNav() {
       </ul>
     </nav>
   );
+}
+
+function scrollIntoView(link: HTMLAnchorElement | null) {
+  link?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
