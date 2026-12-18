@@ -11,7 +11,7 @@ export async function getGuardScreen(guardId: string) {
   const [shift, gates, scans] = await Promise.all([
     supabase
       .from("guard_shifts")
-      .select("id, started_at, gates(name)")
+      .select("id, started_at, gates(name, is_active)")
       .eq("guard_id", guardId)
       .is("ended_at", null)
       .maybeSingle(),
@@ -26,7 +26,9 @@ export async function getGuardScreen(guardId: string) {
   for (const r of [shift, gates, scans]) if (r.error) throw r.error;
 
   return {
-    shift: shift.data
+    // A shift at a gate an admin switched off cannot check passes: show the
+    // gate list instead (starting a new shift closes the old one).
+    shift: shift.data?.gates.is_active
       ? { startedAt: shift.data.started_at, gateName: shift.data.gates.name }
       : null,
     gates: gates.data ?? [],
