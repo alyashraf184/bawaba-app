@@ -13,7 +13,7 @@ export type Profile = {
   role: Role;
   unitId: string | null;
   fullName: string;
-  compound: { name: string; timeZone: string; maxPassDays: number };
+  compound: { name: string; timeZone: string; maxPassDays: number; retentionDays: number };
 };
 
 export type Session =
@@ -33,7 +33,7 @@ export async function loadSession(supabase: ServerClient, userId: string): Promi
   const { data: profile, error } = await supabase
     .from("profiles")
     .select(
-      "id, compound_id, role, unit_id, full_name, status, compounds(name, time_zone, max_pass_duration_days)",
+      "id, compound_id, role, unit_id, full_name, status, compounds(name, time_zone, max_pass_duration_days, retention_days)",
     )
     .eq("id", userId)
     .maybeSingle();
@@ -54,6 +54,7 @@ export async function loadSession(supabase: ServerClient, userId: string): Promi
         name: profile.compounds.name,
         timeZone: profile.compounds.time_zone,
         maxPassDays: profile.compounds.max_pass_duration_days,
+        retentionDays: profile.compounds.retention_days,
       },
     },
   };

@@ -212,7 +212,8 @@
       "log": "Entry log",
       "people": "People",
       "units": "Units",
-      "gates": "Gates"
+      "gates": "Gates",
+      "settings": "Settings"
     },
     "overview": {
       "title": "Today at a glance",
@@ -328,7 +329,20 @@
       "not_found": "Not found. It may have been removed.",
       "too_many": "Add at most 500 units at once.",
       "email_limit": "Too many emails were sent recently. Try again in a few minutes.",
-      "invalid_range": "Check the numbers: buildings 1 to 9999 (the second not smaller than the first), floors 1 to 20."
+      "invalid_range": "Check the numbers: buildings 1 to 9999 (the second not smaller than the first), floors 1 to 20.",
+      "invalid_pass_days": "Enter whole days from 1 to 365.",
+      "invalid_retention_days": "Enter whole days from 7 to 3650."
+    },
+    "settings": {
+      "title": "Compound settings",
+      "name": "Compound name",
+      "passDays": "Longest visitor pass (days)",
+      "passDaysHint": "The most days a resident can choose for one pass ({min} to {max}). Passes already made keep their dates.",
+      "retentionDays": "Keep visitor details for (days)",
+      "retentionDaysHint": "Visitor names, phone numbers and notes are deleted this many days after a pass ends ({min} to {max}). Egypt's data protection law asks you to keep personal data only as long as you need it.",
+      "retentionLowerConfirm": "Visitor details older than {days, plural, one {# day} other {# days}} will be deleted tonight. This cannot be undone. Save anyway?",
+      "save": "Save settings",
+      "saved": "Saved."
     }
   }
 }

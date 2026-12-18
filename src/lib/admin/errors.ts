@@ -11,6 +11,8 @@ export type AdminError =
   | "too_many"
   | "invalid_range"
   | "email_limit"
+  | "invalid_pass_days"
+  | "invalid_retention_days"
   | "unexpected";
 
 /** Postgres "unique violation": the name is already used in this compound. */
