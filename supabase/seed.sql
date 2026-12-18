@@ -118,6 +118,17 @@ from (values
 ) as v (id, unit, created_by, visitor_name, visitor_phone, note, pass_type, from_offset, until_offset,
         max_uses, uses_count, status, token_name, short_code);
 
+-- A pass from long ago, already cleaned by the nightly retention job: no name,
+-- phone or note, and its token hash is random (no link finds it).
+insert into public.visitor_passes (
+  id, compound_id, unit_id, created_by, visitor_name, pass_type, valid_from, valid_until,
+  uses_count, status, token_hash, short_code, created_at, anonymized_at
+) values (
+  'd0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000001', md5('unit:1-101')::uuid,
+  'c0000000-0000-4000-8000-000000000011', null, 'single', now() - interval '100 days', now() - interval '99 days',
+  1, 'used', extensions.gen_random_bytes(32), '100008', now() - interval '100 days', now() - interval '8 days'
+);
+
 -- Entry history matching the passes above.
 insert into public.access_events (compound_id, gate_id, guard_id, pass_id, unit_id, method, result, deny_reason, scanned_at) values
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000021',
@@ -125,4 +136,6 @@ insert into public.access_events (compound_id, gate_id, guard_id, pass_id, unit_
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000022',
    'd0000000-0000-4000-8000-000000000002', md5('unit:1-101')::uuid, 'code', 'granted', null, now() - interval '20 hours'),
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000021',
-   'd0000000-0000-4000-8000-000000000006', md5('unit:2-101')::uuid, 'qr', 'denied', 'revoked', now() - interval '1 hour');
+   'd0000000-0000-4000-8000-000000000006', md5('unit:2-101')::uuid, 'qr', 'denied', 'revoked', now() - interval '1 hour'),
+  ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000023',
+   'd0000000-0000-4000-8000-000000000008', md5('unit:1-101')::uuid, 'code', 'granted', null, now() - interval '100 days');

@@ -460,6 +460,7 @@ export type Database = {
       };
       visitor_passes: {
         Row: {
+          anonymized_at: string | null;
           compound_id: string;
           created_at: string;
           created_by: string | null;
@@ -476,11 +477,12 @@ export type Database = {
           uses_count: number;
           valid_from: string;
           valid_until: string;
-          visitor_name: string;
+          visitor_name: string | null;
           visitor_phone: string | null;
         };
         ComputedFields: never;
         Insert: {
+          anonymized_at?: string | null;
           compound_id: string;
           created_at?: string;
           created_by?: string | null;
@@ -497,10 +499,11 @@ export type Database = {
           uses_count?: number;
           valid_from: string;
           valid_until: string;
-          visitor_name: string;
+          visitor_name?: string | null;
           visitor_phone?: string | null;
         };
         Update: {
+          anonymized_at?: string | null;
           compound_id?: string;
           created_at?: string;
           created_by?: string | null;
@@ -517,7 +520,7 @@ export type Database = {
           uses_count?: number;
           valid_from?: string;
           valid_until?: string;
-          visitor_name?: string;
+          visitor_name?: string | null;
           visitor_phone?: string | null;
         };
         Relationships: [
