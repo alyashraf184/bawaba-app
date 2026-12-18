@@ -5,6 +5,7 @@ import { publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 import { authCookieOptions } from "./cookie-options";
+import { fetchWithTimeout } from "./fetch-timeout";
 
 /**
  * Refreshes the login session (if any) and returns the response to send plus
@@ -18,6 +19,7 @@ export async function updateSession(request: NextRequest) {
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
       cookieOptions: authCookieOptions,
+      global: { fetch: fetchWithTimeout },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (cookiesToSet, headers) => {

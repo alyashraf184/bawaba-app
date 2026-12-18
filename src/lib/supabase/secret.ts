@@ -6,6 +6,8 @@ import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/env.server";
 import type { Database } from "@/types/database";
 
+import { fetchWithTimeout } from "./fetch-timeout";
+
 /**
  * SECURITY: a client with the SECRET key. It bypasses Row Level Security.
  * Only two modules may use it, each exposing a narrow set of calls:
@@ -16,5 +18,6 @@ import type { Database } from "@/types/database";
 export function createSecretClient() {
   return createClient<Database>(publicEnv.NEXT_PUBLIC_SUPABASE_URL, serverEnv.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchWithTimeout },
   });
 }

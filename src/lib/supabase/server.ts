@@ -7,6 +7,7 @@ import { publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 import { authCookieOptions } from "./cookie-options";
+import { fetchWithTimeout } from "./fetch-timeout";
 
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers,
@@ -21,6 +22,7 @@ export async function createClient() {
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
       cookieOptions: authCookieOptions,
+      global: { fetch: fetchWithTimeout },
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (cookiesToSet) => {
