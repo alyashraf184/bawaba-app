@@ -5,7 +5,7 @@
 -- =============================================================================
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 create function pg_temp.scan() returns text language sql as $$
   select coalesce(deny_reason::text, result::text)
@@ -54,6 +54,13 @@ update public.profiles set unit_id = md5('unit:1-101')::uuid where id = 'c000000
 update public.units set is_active = false where id = md5('unit:1-101')::uuid;
 select pg_temp.as_guard();
 select is(pg_temp.scan(), 'host_inactive', 'a pass for a switched-off unit is denied');
+
+-- The resident cannot make a new link for it either.
+select pg_temp.as_owner();
+select set_config('role', 'authenticated', true),
+       set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000011","role":"authenticated"}', true);
+select throws_ok($$ select * from public.reshare_pass('d0000000-0000-4000-8000-000000000002') $$,
+  '55000', 'pass_not_active', 'no new link for a pass whose unit is switched off');
 
 -- Everything back on: the pass works again.
 select pg_temp.as_owner();

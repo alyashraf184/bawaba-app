@@ -4,7 +4,8 @@
 -- Before: disabling a resident, moving them to another unit or switching off
 -- their unit left the passes they had already shared working until they ran
 -- out (up to the compound's longest pass). Now the gate denies them with the
--- new reason 'host_inactive', and the visitor's page hides the code.
+-- new reason 'host_inactive', the visitor's page hides the code, and no new
+-- link can be made for them.
 --
 -- Nothing is changed on the passes themselves: re-enabling the resident or
 -- the unit makes their passes work again (an admin disabling someone by
@@ -174,5 +175,54 @@ begin
          c.name
     from pass
     join public.compounds c on c.id = pass.compound_id;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- reshare_pass: no new link for a pass whose host left (it would not work).
+-- ---------------------------------------------------------------------------
+create or replace function public.reshare_pass(p_pass_id uuid) returns table (token text, short_code text)
+language plpgsql volatile security definer set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_me       public.profiles := private.require_active_profile();
+  v_pass     public.visitor_passes;
+  v_token    text;
+  v_code     text;
+  v_attempt  integer := 0;
+begin
+  select * into v_pass from public.visitor_passes
+   where id = p_pass_id and compound_id = v_me.compound_id
+   for update;
+
+  if not found or v_me.role <> 'resident' or v_pass.unit_id <> v_me.unit_id then
+    raise exception 'pass_not_found' using errcode = 'P0002';
+  end if;
+  if v_pass.status <> 'active' or v_pass.valid_until <= now()
+     or not private.pass_host_active(v_pass.unit_id, v_pass.created_by) then
+    raise exception 'pass_not_active' using errcode = '55000';
+  end if;
+
+  loop
+    v_attempt := v_attempt + 1;
+    v_token := private.new_pass_token();
+    v_code := private.new_short_code();
+    begin
+      update public.visitor_passes
+         set token_hash = private.hash_token(v_token), short_code = v_code
+       where id = v_pass.id;
+      exit;
+    exception when unique_violation then
+      if v_attempt >= 20 then
+        raise exception 'short_code_unavailable' using errcode = '55000';
+      end if;
+    end;
+  end loop;
+
+  insert into public.audit_log (compound_id, actor_id, action, target_type, target_id)
+  values (v_me.compound_id, v_me.id, 'visitor_passes.reshare', 'visitor_passes', v_pass.id);
+
+  return query select v_token, v_code;
 end;
 $$;
