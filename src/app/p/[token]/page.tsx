@@ -23,9 +23,12 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
   const t = await getTranslations("publicPass");
 
   const supabase = await createClient();
-  const { data } = TOKEN_RE.test(token)
+  const { data, error } = TOKEN_RE.test(token)
     ? await supabase.rpc("get_public_pass", { p_token: token }).maybeSingle()
-    : { data: null };
+    : { data: null, error: null };
+  // A database problem is NOT "this link is invalid": that would send the
+  // host to make a new link and kill this one. Show "Try again" instead.
+  if (error) throw error;
 
   const status = data ? displayStatus(data, new Date()) : null;
   const usable = status === "active" || status === "upcoming";
