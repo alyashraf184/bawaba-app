@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { normalizePhone } from "@/lib/passes/share";
+import { isPlainText } from "@/lib/text";
 
 import type { AdminError } from "./errors";
 import { nameSchema } from "./labels";
@@ -20,7 +21,13 @@ export function parsePersonFields(
   formData: FormData,
   role: PersonRole,
 ): { data: PersonFields } | { error: AdminError } {
-  const fullName = z.string().trim().min(1).max(100).safeParse(formData.get("fullName"));
+  const fullName = z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .refine(isPlainText)
+    .safeParse(formData.get("fullName"));
   if (!fullName.success) return { error: "invalid_name" };
 
   const phoneText = String(formData.get("phone") ?? "").trim();

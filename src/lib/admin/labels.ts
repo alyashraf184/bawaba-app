@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { latinDigits } from "@/lib/digits";
+import { isPlainText } from "@/lib/text";
 
 /**
  * A unit or gate name as stored: digits in 0-9 (so "٥٢-١٠١" is "52-101"),
@@ -11,7 +12,10 @@ export function cleanLabel(text: string): string {
 }
 
 /** A unit or gate name, cleaned like every other: 1 to 50 characters. */
-export const nameSchema = z.string().transform(cleanLabel).pipe(z.string().min(1).max(50));
+export const nameSchema = z
+  .string()
+  .transform(cleanLabel)
+  .pipe(z.string().min(1).max(50).refine(isPlainText));
 
 /** Splits pasted unit names (one per line) into clean, unique labels; blank lines are dropped. */
 export function parseLabels(text: string): string[] {

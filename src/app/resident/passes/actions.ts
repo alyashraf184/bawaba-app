@@ -11,6 +11,7 @@ import { normalizePhone } from "@/lib/passes/share";
 import { buildShareData, type ShareData } from "@/lib/passes/share-data";
 import { passWindow, todayIn } from "@/lib/passes/time";
 import { createClient } from "@/lib/supabase/server";
+import { isPlainText } from "@/lib/text";
 
 export type PassActionState = {
   error?: PassError;
@@ -27,7 +28,12 @@ const optionalText = z
 
 const newPassSchema = z
   .object({
-    visitorName: z.string().trim().min(1, "invalid_visitor_name").max(100, "invalid_visitor_name"),
+    visitorName: z
+      .string()
+      .trim()
+      .min(1, "invalid_visitor_name")
+      .max(100, "invalid_visitor_name")
+      .refine(isPlainText, "invalid_visitor_name"),
     visitorPhone: optionalText.pipe(
       z
         .string()
@@ -51,7 +57,9 @@ const newPassSchema = z
         .refine((n) => n >= 1 && n <= 100, "invalid_max_uses")
         .optional(),
     ),
-    note: optionalText.pipe(z.string().max(200, "invalid_note").optional()),
+    note: optionalText.pipe(
+      z.string().max(200, "invalid_note").refine(isPlainText, "invalid_note").optional(),
+    ),
   })
   .refine((v) => v.passType === "multi" || v.maxUses === undefined, {
     message: "invalid_max_uses",

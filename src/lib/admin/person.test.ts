@@ -39,4 +39,13 @@ describe("parsePersonFields", () => {
       error: "unit_required",
     });
   });
+
+  it("rejects hidden control characters in a name or unit", () => {
+    expect(parsePersonFields(form({ fullName: "a\u0000" }), "guard")).toEqual({
+      error: "invalid_name",
+    });
+    expect(parsePersonFields(form({ fullName: "A", unit: "52-101\u0000" }), "resident")).toEqual({
+      error: "unit_required",
+    });
+  });
 });

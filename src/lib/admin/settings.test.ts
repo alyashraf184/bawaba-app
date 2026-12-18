@@ -16,6 +16,7 @@ describe("parseSettings", () => {
   it("refuses an empty or too long name", () => {
     expect(parseSettings({ ...ok, name: "   " })).toEqual({ error: "invalid_name" });
     expect(parseSettings({ ...ok, name: "x".repeat(101) })).toEqual({ error: "invalid_name" });
+    expect(parseSettings({ ...ok, name: "Demo\u0000" })).toEqual({ error: "invalid_name" });
   });
 
   it("keeps pass days between 1 and 365 whole days", () => {

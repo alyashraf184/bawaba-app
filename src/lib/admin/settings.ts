@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { latinDigits } from "@/lib/digits";
+import { isPlainText } from "@/lib/text";
 
 import type { AdminError } from "./errors";
 import { cleanLabel } from "./labels";
@@ -14,7 +15,10 @@ export type SettingsValues = { name: string; passDays: string; retentionDays: st
 
 export type CompoundSettings = { name: string; maxPassDays: number; retentionDays: number };
 
-const nameSchema = z.string().transform(cleanLabel).pipe(z.string().min(1).max(100));
+const nameSchema = z
+  .string()
+  .transform(cleanLabel)
+  .pipe(z.string().min(1).max(100).refine(isPlainText));
 
 /** Whole days typed with any digits ("٩٠" is 90), inside the limits. */
 function daysSchema({ min, max }: { min: number; max: number }) {

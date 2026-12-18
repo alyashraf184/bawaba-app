@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanLabel, floorUnitLabels, parseLabels } from "./labels";
+import { cleanLabel, floorUnitLabels, nameSchema, parseLabels } from "./labels";
 
 describe("parseLabels", () => {
   it("splits lines, trims, collapses spaces and drops blanks and repeats", () => {
@@ -48,5 +48,12 @@ describe("floorUnitLabels", () => {
 
   it("makes nothing for an empty range", () => {
     expect(floorUnitLabels(5, 4, 4)).toEqual([]);
+  });
+});
+
+describe("nameSchema", () => {
+  it("accepts a clean name and refuses hidden control characters", () => {
+    expect(nameSchema.parse(" ٥٢-١٠١ ")).toBe("52-101");
+    expect(nameSchema.safeParse("Gate\u00001").success).toBe(false);
   });
 });
