@@ -460,6 +460,7 @@ export type Database = {
       };
       visitor_passes: {
         Row: {
+          anonymized_at: string | null;
           compound_id: string;
           created_at: string;
           created_by: string | null;
@@ -476,11 +477,12 @@ export type Database = {
           uses_count: number;
           valid_from: string;
           valid_until: string;
-          visitor_name: string;
+          visitor_name: string | null;
           visitor_phone: string | null;
         };
         ComputedFields: never;
         Insert: {
+          anonymized_at?: string | null;
           compound_id: string;
           created_at?: string;
           created_by?: string | null;
@@ -497,10 +499,11 @@ export type Database = {
           uses_count?: number;
           valid_from: string;
           valid_until: string;
-          visitor_name: string;
+          visitor_name?: string | null;
           visitor_phone?: string | null;
         };
         Update: {
+          anonymized_at?: string | null;
           compound_id?: string;
           created_at?: string;
           created_by?: string | null;
@@ -517,7 +520,7 @@ export type Database = {
           uses_count?: number;
           valid_from?: string;
           valid_until?: string;
-          visitor_name?: string;
+          visitor_name?: string | null;
           visitor_phone?: string | null;
         };
         Relationships: [
@@ -556,6 +559,25 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_email_has_login: { Args: { p_email: string }; Returns: boolean };
+      admin_invite_discardable: { Args: { p_user_id: string }; Returns: boolean };
+      admin_list_people: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          invite_pending: boolean;
+          last_sign_in_at: string;
+          phone: string;
+          role: Database["public"]["Enums"]["user_role"];
+          status: Database["public"]["Enums"]["profile_status"];
+          unit_id: string;
+          unit_label: string;
+        }[];
+      };
+      admin_prepare_invite_resend: { Args: { p_person_id: string }; Returns: string };
       create_pass: {
         Args: {
           p_max_uses?: number;
@@ -593,6 +615,8 @@ export type Database = {
         }[];
       };
       revoke_pass: { Args: { p_pass_id: string }; Returns: undefined };
+      sign_in_begin: { Args: { p_email: string; p_ip: string }; Returns: number };
+      sign_in_succeeded: { Args: { p_email: string }; Returns: undefined };
       start_shift: { Args: { p_gate_id: string }; Returns: string };
       validate_pass: {
         Args: { p_code?: string; p_token?: string };
@@ -611,7 +635,14 @@ export type Database = {
     Enums: {
       access_method: "qr" | "code" | "manual" | "rfid";
       access_result: "granted" | "denied";
-      deny_reason: "expired" | "revoked" | "used" | "not_yet_valid" | "unknown" | "rate_limited";
+      deny_reason:
+        | "expired"
+        | "revoked"
+        | "used"
+        | "not_yet_valid"
+        | "unknown"
+        | "rate_limited"
+        | "host_inactive";
       pass_status: "active" | "revoked" | "used" | "expired";
       pass_type: "single" | "multi";
       profile_status: "active" | "disabled";
@@ -732,7 +763,15 @@ export const Constants = {
     Enums: {
       access_method: ["qr", "code", "manual", "rfid"],
       access_result: ["granted", "denied"],
-      deny_reason: ["expired", "revoked", "used", "not_yet_valid", "unknown", "rate_limited"],
+      deny_reason: [
+        "expired",
+        "revoked",
+        "used",
+        "not_yet_valid",
+        "unknown",
+        "rate_limited",
+        "host_inactive",
+      ],
       pass_status: ["active", "revoked", "used", "expired"],
       pass_type: ["single", "multi"],
       profile_status: ["active", "disabled"],

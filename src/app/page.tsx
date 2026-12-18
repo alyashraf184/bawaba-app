@@ -1,20 +1,8 @@
-import { useTranslations } from "next-intl";
+import { redirect } from "next/navigation";
 
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { getSession, landingPathFor } from "@/lib/auth/session";
 
-export default function Home() {
-  const t = useTranslations();
-
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold">{t("app.name")}</h1>
-        <p className="text-lg text-muted-foreground">{t("app.tagline")}</p>
-      </div>
-      <p>{t("home.comingSoon")}</p>
-      <div>
-        <LanguageSwitcher />
-      </div>
-    </main>
-  );
+/** The front door: sends everyone to sign-in or to their own area. */
+export default async function Home() {
+  redirect(landingPathFor(await getSession()));
 }

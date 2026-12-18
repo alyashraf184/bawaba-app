@@ -3,11 +3,358 @@
     "name": "Bawaba",
     "tagline": "Visitor passes and gate access for your compound"
   },
-  "home": {
-    "comingSoon": "Sign-in is on its way. This page will take you to your resident, guard or admin area."
-  },
   "language": {
     "label": "Language",
     "switchTo": "العربية"
+  },
+  "common": {
+    "email": "Email",
+    "password": "Password",
+    "signOut": "Sign out",
+    "backToSignIn": "Back to sign in",
+    "unexpectedError": "Something went wrong. Please try again.",
+    "visitorNameRemoved": "Name removed"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "description": "Use the email and password from your invitation.",
+    "submit": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "No account? Ask your compound's management office for an invitation.",
+    "errors": {
+      "invalid": "The email or password is incorrect.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "linkInvalid": "That link has expired or was already used. Sign in, or ask for a new link.",
+      "tooManyAttempts": "Too many sign-in attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+    }
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "description": "Enter your email. If it belongs to an account, we will send you a link to choose a new password.",
+    "submit": "Send link",
+    "sent": "If that email belongs to an account, a link is on its way. It works once and expires in one hour."
+  },
+  "confirmLink": {
+    "inviteTitle": "Welcome",
+    "inviteDescription": "You have been invited. Continue to choose your password.",
+    "recoveryTitle": "Reset your password",
+    "recoveryDescription": "Continue to choose a new password.",
+    "continue": "Continue"
+  },
+  "setPassword": {
+    "title": "Choose a password",
+    "description": "At least 8 characters. A short sentence is easy to remember and hard to guess.",
+    "password": "New password",
+    "confirm": "Repeat the password",
+    "submit": "Save password",
+    "errors": {
+      "tooShort": "Use at least 8 characters.",
+      "tooLong": "That password is too long.",
+      "mismatch": "The two passwords do not match.",
+      "weak": "That password is too easy to guess. Choose another.",
+      "samePassword": "Choose a password different from your current one."
+    }
+  },
+  "accountUnavailable": {
+    "title": "Account not available",
+    "description": "Your account is disabled or not set up yet. Please contact your compound's management office."
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "The page could not load. Check your connection and try again.",
+    "retry": "Try again",
+    "home": "Go to home page"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "description": "This page does not exist. Check the address, or go back to the home page.",
+    "home": "Go to home page"
+  },
+  "roles": {
+    "admin": "Admin",
+    "resident": "Resident",
+    "guard": "Guard"
+  },
+  "passes": {
+    "title": "Visitor passes",
+    "new": "New pass",
+    "empty": "No passes yet. Create one for your next visitor.",
+    "status": {
+      "upcoming": "Upcoming",
+      "active": "Active",
+      "used": "Used",
+      "revoked": "Cancelled",
+      "expired": "Expired"
+    },
+    "type": {
+      "single": "One entry",
+      "multi": "Several entries"
+    },
+    "validity": "{from} to {until}",
+    "uses": "{count} of {max}",
+    "usesUnlimited": "{count}",
+    "form": {
+      "title": "New visitor pass",
+      "visitorName": "Visitor's name",
+      "visitorPhone": "Visitor's mobile (optional)",
+      "visitorPhoneHint": "Lets you send the pass straight to their WhatsApp.",
+      "date": "Visit date",
+      "days": "Number of days",
+      "daysHint": "Up to {max} days.",
+      "type": "Entries allowed",
+      "maxUses": "Maximum entries (optional)",
+      "maxUsesHint": "Leave empty for no limit within the dates.",
+      "note": "Note for the guard (optional)",
+      "noteHint": "For example a car plate or “plumber”.",
+      "submit": "Create pass"
+    },
+    "share": {
+      "title": "Pass ready",
+      "description": "Send it to your visitor now. For safety, this link is shown only once. You can make a new link later from the pass page.",
+      "whatsApp": "Send on WhatsApp",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "code": "Gate code",
+      "done": "Done",
+      "message": "Hello {visitor}, here is your visitor pass for {compound}.\n\nShow it at the gate: {url}\nGate code: {code}\nValid from {from} until {until}."
+    },
+    "detail": {
+      "back": "All passes",
+      "phone": "Mobile",
+      "note": "Note",
+      "created": "Created {date}",
+      "reshare": "Make a new link",
+      "reshareHint": "Lost the link? A new link and code replace the old ones, which stop working.",
+      "revoke": "Cancel pass",
+      "revokeConfirm": "Cancel this pass? The visitor will not be able to enter with it.",
+      "revoked": "The pass was cancelled.",
+      "validity": "Valid",
+      "entries": "Entries"
+    },
+    "errors": {
+      "unit_inactive": "Your unit is not active. Contact the management office.",
+      "invalid_visitor_name": "Enter the visitor's name (up to 100 characters).",
+      "invalid_visitor_phone": "Enter a valid mobile number, for example 010 1234 5678.",
+      "invalid_note": "The note can be up to 200 characters.",
+      "invalid_validity_window": "Choose a visit date from today up to 90 days ahead.",
+      "pass_too_long": "A pass can last at most {max} days.",
+      "invalid_max_uses": "Maximum entries must be between 1 and 100.",
+      "short_code_unavailable": "Could not create a code right now. Please try again.",
+      "pass_not_found": "This pass was not found.",
+      "pass_not_active": "This pass can no longer be used, so it cannot be changed."
+    }
+  },
+  "publicPass": {
+    "title": "Visitor pass",
+    "showAtGate": "Show this QR code to the guard, or tell them the gate code.",
+    "visitor": "Visitor",
+    "valid": "Valid",
+    "code": "Gate code",
+    "notUsable": {
+      "used": "This pass has already been used.",
+      "revoked": "This pass was cancelled by your host.",
+      "expired": "This pass has expired."
+    },
+    "notFound": "This pass link is not valid. It may have been replaced by a newer link. Ask your host to send it again."
+  },
+  "guard": {
+    "startShift": {
+      "title": "Start your shift",
+      "description": "Choose the gate you are working at.",
+      "submit": "Start shift",
+      "noGates": "No active gates. Ask an admin to add one."
+    },
+    "console": {
+      "atGate": "Gate: {name}",
+      "since": "On shift since {time}",
+      "changeGate": "Change gate",
+      "cancel": "Cancel",
+      "endShift": "End shift",
+      "endShiftConfirm": "End your shift? You will not be able to check passes until you start a new one."
+    },
+    "camera": {
+      "start": "Scan QR code",
+      "stop": "Stop camera",
+      "error": "Could not open the camera. Allow camera access in the browser settings, or type the code below."
+    },
+    "code": {
+      "label": "Or type the 6-digit gate code",
+      "check": "Check code"
+    },
+    "result": {
+      "granted": "Allow entry",
+      "denied": "Do not allow entry",
+      "visitor": "Visitor",
+      "unit": "Visiting",
+      "validUntil": "Valid until",
+      "entry": "Entry {count} of {max}",
+      "entryUnlimited": "Entry number {count}",
+      "reasons": {
+        "expired": "This pass has expired.",
+        "revoked": "The resident cancelled this pass.",
+        "used": "This pass has already been used.",
+        "not_yet_valid": "This pass is not valid yet.",
+        "unknown": "No pass found. Check the code and try again.",
+        "rate_limited": "Too many wrong codes. Wait a few minutes, or scan the QR code instead.",
+        "host_inactive": "The resident who made this pass, or their unit, is no longer active."
+      }
+    },
+    "recent": {
+      "title": "Your recent checks",
+      "empty": "No checks in the last 24 hours.",
+      "method": {
+        "qr": "QR",
+        "code": "Code",
+        "manual": "Manual",
+        "rfid": "Card"
+      },
+      "granted": "Allowed",
+      "denied": "Denied"
+    },
+    "errors": {
+      "no_active_shift": "Your shift has ended. Start a shift to check passes.",
+      "gate_not_found": "That gate is not available. Choose another.",
+      "not_a_pass": "That QR code is not a visitor pass."
+    }
+  },
+  "admin": {
+    "nav": {
+      "label": "Admin sections",
+      "overview": "Overview",
+      "log": "Entry log",
+      "people": "People",
+      "units": "Units",
+      "gates": "Gates",
+      "settings": "Settings"
+    },
+    "overview": {
+      "title": "Today at a glance",
+      "grantedToday": "Entries allowed today",
+      "deniedToday": "Entries denied today",
+      "activePasses": "Passes valid now",
+      "pendingInvites": "Invitations not yet accepted",
+      "onShift": "Guards on shift",
+      "noneOnShift": "No guard is on shift.",
+      "guardAt": "<bdi>{name}</bdi> · <bdi>{gate}</bdi>",
+      "since": "since {time}"
+    },
+    "log": {
+      "title": "Entry log",
+      "date": "Date",
+      "gate": "Gate",
+      "allGates": "All gates",
+      "result": "Result",
+      "allResults": "All results",
+      "show": "Show",
+      "empty": "No entries for this day.",
+      "time": "Time",
+      "guard": "Guard",
+      "visitor": "Visitor",
+      "unit": "Unit",
+      "method": "Method",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "people": {
+      "title": "People",
+      "invite": "Invite someone",
+      "status": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "pending": "Invited"
+      },
+      "never": "Never signed in",
+      "lastSignIn": "Last sign-in {date}",
+      "you": "You",
+      "search": "Search by name, email or unit",
+      "noMatch": "Nobody matches."
+    },
+    "invite": {
+      "title": "Invite someone",
+      "description": "They get an email with a link to choose their password. The link works once and expires in one hour.",
+      "email": "Email",
+      "fullName": "Full name",
+      "role": "Role",
+      "unit": "Unit",
+      "phone": "Mobile (optional)",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {email}.",
+      "another": "Invite another person",
+      "unitHint": "Start typing, for example 52-101."
+    },
+    "person": {
+      "back": "All people",
+      "save": "Save changes",
+      "saved": "Saved.",
+      "disable": "Disable account",
+      "enable": "Enable account",
+      "disableConfirm": "Disable this account? They will be signed out of the app on their next action and cannot sign in again until enabled.",
+      "resend": "Send the invitation again",
+      "resent": "Invitation sent again.",
+      "self": "This is your own account. Another admin must change it, so nobody locks themselves out by mistake."
+    },
+    "units": {
+      "title": "Units",
+      "addTitle": "Add other names",
+      "addLabel": "Unit names, one per line",
+      "addHint": "One per line, for example 52-101 or Clubhouse. Up to 500 at once.",
+      "add": "Add units",
+      "added": "{count, plural, =0 {No new units} one {1 unit added} other {# units added}}.",
+      "skipped": "{count, plural, one {# already exists} other {# already exist}}: <labels></labels>",
+      "residents": "{count, plural, =0 {No residents} one {1 resident} other {# residents}}",
+      "search": "Search {count, plural, one {# unit} other {# units}}",
+      "noMatch": "No unit matches.",
+      "range": {
+        "title": "Add buildings",
+        "fromBuilding": "From building",
+        "toBuilding": "To building",
+        "floors": "Floors each",
+        "hint": "Each floor is one unit, named building-floor: building 52 with 4 floors gives 52-101 to 52-401.",
+        "preview": "Adds {count, plural, one {# unit} other {# units}}: <bdi>{first}</bdi> to <bdi>{last}</bdi>.",
+        "tooMany": "That is {count} units. Add at most 500 at once.",
+        "submit": "Add these units"
+      },
+      "showing": "Showing {shown} of {total}. Type above to find a unit."
+    },
+    "gates": {
+      "title": "Gates",
+      "addLabel": "New gate name",
+      "add": "Add gate"
+    },
+    "row": {
+      "name": "Name",
+      "save": "Save",
+      "inactive": "Inactive",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "saved": "Saved."
+    },
+    "errors": {
+      "label_taken": "That name is already used.",
+      "invalid_label": "Names are 1 to 50 characters.",
+      "invalid_name": "Enter a name (up to 100 characters).",
+      "invalid_email": "Enter a valid email address.",
+      "email_taken": "That email already has an account or an invitation.",
+      "invalid_phone": "Enter a valid mobile number, for example 010 1234 5678.",
+      "unit_required": "Enter one of the compound's units, for example 52-101.",
+      "not_found": "Not found. It may have been removed.",
+      "too_many": "Add at most 500 units at once.",
+      "email_limit": "Too many emails were sent recently. Try again in a few minutes.",
+      "invalid_range": "Check the numbers: buildings 1 to 9999 (the second not smaller than the first), floors 1 to 20.",
+      "invalid_pass_days": "Enter whole days from 1 to 365.",
+      "invalid_retention_days": "Enter whole days from 7 to 3650."
+    },
+    "settings": {
+      "title": "Compound settings",
+      "name": "Compound name",
+      "passDays": "Longest visitor pass (days)",
+      "passDaysHint": "The most days a resident can choose for one pass ({min} to {max}). Passes already made keep their dates.",
+      "retentionDays": "Keep visitor details for (days)",
+      "retentionDaysHint": "Visitor names, phone numbers and notes are deleted this many days after a pass ends ({min} to {max}). Egypt's data protection law asks you to keep personal data only as long as you need it.",
+      "retentionLowerConfirm": "Visitor details older than {days, plural, one {# day} other {# days}} will be deleted tonight. This cannot be undone. Save anyway?",
+      "save": "Save settings",
+      "saved": "Saved."
+    }
   }
 }

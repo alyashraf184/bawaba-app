@@ -5,9 +5,9 @@
 --
 -- Accounts (password for all: Bawaba-dev-2026)
 --   admin@demo.test       admin
---   resident1@demo.test   resident, Villa 1
---   resident2@demo.test   resident, Villa 2
---   resident3@demo.test   resident, B1-01
+--   resident1@demo.test   resident, unit 1-101
+--   resident2@demo.test   resident, unit 1-201
+--   resident3@demo.test   resident, unit 2-101
 --   guard1@demo.test      guard, on shift at Gate 1
 --   guard2@demo.test      guard, on shift at Gate 2
 --   guard3@demo.test      guard, on shift at Gate 3
@@ -30,14 +30,14 @@ insert into public.gates (id, compound_id, name) values
   ('b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001', 'Gate 2'),
   ('b0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001', 'Gate 3');
 
--- 20 units: Villa 1-12 and apartments B1-01..B1-08. Ids are derived from the
--- label so they are the same after every reset.
+-- 480 units: buildings 1-120 with 4 floors, one unit per floor,
+-- named building-floor (building 52, first floor = 52-101; see floorUnitLabels).
+-- Ids are derived from the label so they are the same after every reset.
 insert into public.units (id, compound_id, label)
 select md5('unit:' || label)::uuid, 'a0000000-0000-4000-8000-000000000001', label
 from (
-  select 'Villa ' || n as label from generate_series(1, 12) n
-  union all
-  select 'B1-' || lpad(n::text, 2, '0') from generate_series(1, 8) n
+  select b || '-' || f || '01' as label
+  from generate_series(1, 120) b, generate_series(1, 4) f
 ) labels;
 
 -- ---------------------------------------------------------------------------
@@ -73,9 +73,9 @@ from new_users;
 
 insert into public.profiles (id, compound_id, role, unit_id, full_name, phone) values
   ('c0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'admin',    null,                      'Mona Admin',     null),
-  ('c0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000001', 'resident', md5('unit:Villa 1')::uuid, 'Karim Resident', '+201000000011'),
-  ('c0000000-0000-4000-8000-000000000012', 'a0000000-0000-4000-8000-000000000001', 'resident', md5('unit:Villa 2')::uuid, 'Laila Resident', '+201000000012'),
-  ('c0000000-0000-4000-8000-000000000013', 'a0000000-0000-4000-8000-000000000001', 'resident', md5('unit:B1-01')::uuid,   'Omar Resident',  '+201000000013'),
+  ('c0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000001', 'resident', md5('unit:1-101')::uuid, 'Karim Resident', '+201000000011'),
+  ('c0000000-0000-4000-8000-000000000012', 'a0000000-0000-4000-8000-000000000001', 'resident', md5('unit:1-201')::uuid, 'Laila Resident', '+201000000012'),
+  ('c0000000-0000-4000-8000-000000000013', 'a0000000-0000-4000-8000-000000000001', 'resident', md5('unit:2-101')::uuid,   'Omar Resident',  '+201000000013'),
   ('c0000000-0000-4000-8000-000000000021', 'a0000000-0000-4000-8000-000000000001', 'guard',    null,                      'Hassan Guard',   null),
   ('c0000000-0000-4000-8000-000000000022', 'a0000000-0000-4000-8000-000000000001', 'guard',    null,                      'Youssef Guard',  null),
   ('c0000000-0000-4000-8000-000000000023', 'a0000000-0000-4000-8000-000000000001', 'guard',    null,                      'Ahmed Guard',    null);
@@ -87,7 +87,7 @@ insert into public.guard_shifts (compound_id, guard_id, gate_id) values
   ('a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000023', 'b0000000-0000-4000-8000-000000000003');
 
 -- ---------------------------------------------------------------------------
--- Visitor passes, one per interesting state (all for Villa 1 unless noted).
+-- Visitor passes, one per interesting state (all for unit 1-101 unless noted).
 -- Inserted directly (not via create_pass) so tokens and codes are predictable.
 -- ---------------------------------------------------------------------------
 insert into public.visitor_passes (
@@ -102,27 +102,40 @@ select v.id::uuid, 'a0000000-0000-4000-8000-000000000001', md5('unit:' || v.unit
        case when v.status = 'revoked' then v.created_by::uuid end
 from (values
   -- Can be used right now, once.
-  ('d0000000-0000-4000-8000-000000000001', 'Villa 1', 'c0000000-0000-4000-8000-000000000011', 'Sara Visitor',   '+201111111111', 'family',   'single', interval '-1 hour',  interval '1 day',   null::int, 0, 'active',  'seed-active-single',  '100001'),
+  ('d0000000-0000-4000-8000-000000000001', '1-101', 'c0000000-0000-4000-8000-000000000011', 'Sara Visitor',   '+201111111111', 'family',   'single', interval '-1 hour',  interval '1 day',   null::int, 0, 'active',  'seed-active-single',  '100001'),
   -- Multi-use: up to 3 entries, 1 already used.
-  ('d0000000-0000-4000-8000-000000000002', 'Villa 1', 'c0000000-0000-4000-8000-000000000011', 'Ali Cleaner',    null,            'cleaning', 'multi',  interval '-1 day',   interval '7 days',  3,         1, 'active',  'seed-active-multi',   '100002'),
+  ('d0000000-0000-4000-8000-000000000002', '1-101', 'c0000000-0000-4000-8000-000000000011', 'Ali Cleaner',    null,            'cleaning', 'multi',  interval '-1 day',   interval '7 days',  3,         1, 'active',  'seed-active-multi',   '100002'),
   -- Starts tomorrow.
-  ('d0000000-0000-4000-8000-000000000003', 'Villa 2', 'c0000000-0000-4000-8000-000000000012', 'Nour Friend',    null,            null,       'single', interval '1 day',    interval '2 days',  null,      0, 'active',  'seed-not-yet-valid',  '100003'),
+  ('d0000000-0000-4000-8000-000000000003', '1-201', 'c0000000-0000-4000-8000-000000000012', 'Nour Friend',    null,            null,       'single', interval '1 day',    interval '2 days',  null,      0, 'active',  'seed-not-yet-valid',  '100003'),
   -- Time is over but nobody has marked it expired yet (tests lazy expiry).
-  ('d0000000-0000-4000-8000-000000000004', 'Villa 1', 'c0000000-0000-4000-8000-000000000011', 'Tarek Delivery', null,            'delivery', 'single', interval '-3 days',  interval '-1 day',  null,      0, 'active',  'seed-expired-active', '100004'),
+  ('d0000000-0000-4000-8000-000000000004', '1-101', 'c0000000-0000-4000-8000-000000000011', 'Tarek Delivery', null,            'delivery', 'single', interval '-3 days',  interval '-1 day',  null,      0, 'active',  'seed-expired-active', '100004'),
   -- Already used once.
-  ('d0000000-0000-4000-8000-000000000005', 'Villa 1', 'c0000000-0000-4000-8000-000000000011', 'Hana Guest',     null,            null,       'single', interval '-1 day',   interval '1 day',   null,      1, 'used',    'seed-used',           '100005'),
+  ('d0000000-0000-4000-8000-000000000005', '1-101', 'c0000000-0000-4000-8000-000000000011', 'Hana Guest',     null,            null,       'single', interval '-1 day',   interval '1 day',   null,      1, 'used',    'seed-used',           '100005'),
   -- Revoked by the resident.
-  ('d0000000-0000-4000-8000-000000000006', 'B1-01',   'c0000000-0000-4000-8000-000000000013', 'Mostafa Plumber',null,            'repair',   'single', interval '-1 hour',  interval '1 day',   null,      0, 'revoked', 'seed-revoked',        '100006'),
+  ('d0000000-0000-4000-8000-000000000006', '2-101',   'c0000000-0000-4000-8000-000000000013', 'Mostafa Plumber',null,            'repair',   'single', interval '-1 hour',  interval '1 day',   null,      0, 'revoked', 'seed-revoked',        '100006'),
   -- Expired and already marked as such.
-  ('d0000000-0000-4000-8000-000000000007', 'Villa 2', 'c0000000-0000-4000-8000-000000000012', 'Rania Visitor',  null,            null,       'single', interval '-10 days', interval '-9 days', null,      0, 'expired', 'seed-expired',        '100007')
+  ('d0000000-0000-4000-8000-000000000007', '1-201', 'c0000000-0000-4000-8000-000000000012', 'Rania Visitor',  null,            null,       'single', interval '-10 days', interval '-9 days', null,      0, 'expired', 'seed-expired',        '100007')
 ) as v (id, unit, created_by, visitor_name, visitor_phone, note, pass_type, from_offset, until_offset,
         max_uses, uses_count, status, token_name, short_code);
+
+-- A pass from long ago, already cleaned by the nightly retention job: no name,
+-- phone or note, and its token hash is random (no link finds it).
+insert into public.visitor_passes (
+  id, compound_id, unit_id, created_by, visitor_name, pass_type, valid_from, valid_until,
+  uses_count, status, token_hash, short_code, created_at, anonymized_at
+) values (
+  'd0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000001', md5('unit:1-101')::uuid,
+  'c0000000-0000-4000-8000-000000000011', null, 'single', now() - interval '100 days', now() - interval '99 days',
+  1, 'used', extensions.gen_random_bytes(32), '100008', now() - interval '100 days', now() - interval '8 days'
+);
 
 -- Entry history matching the passes above.
 insert into public.access_events (compound_id, gate_id, guard_id, pass_id, unit_id, method, result, deny_reason, scanned_at) values
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000021',
-   'd0000000-0000-4000-8000-000000000005', md5('unit:Villa 1')::uuid, 'qr', 'granted', null, now() - interval '3 hours'),
+   'd0000000-0000-4000-8000-000000000005', md5('unit:1-101')::uuid, 'qr', 'granted', null, now() - interval '3 hours'),
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000022',
-   'd0000000-0000-4000-8000-000000000002', md5('unit:Villa 1')::uuid, 'code', 'granted', null, now() - interval '20 hours'),
+   'd0000000-0000-4000-8000-000000000002', md5('unit:1-101')::uuid, 'code', 'granted', null, now() - interval '20 hours'),
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000021',
-   'd0000000-0000-4000-8000-000000000006', md5('unit:B1-01')::uuid, 'qr', 'denied', 'revoked', now() - interval '1 hour');
+   'd0000000-0000-4000-8000-000000000006', md5('unit:2-101')::uuid, 'qr', 'denied', 'revoked', now() - interval '1 hour'),
+  ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000023',
+   'd0000000-0000-4000-8000-000000000008', md5('unit:1-101')::uuid, 'code', 'granted', null, now() - interval '100 days');

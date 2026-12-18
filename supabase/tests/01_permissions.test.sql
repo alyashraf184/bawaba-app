@@ -33,23 +33,23 @@ select is((select count(*)::int from public.get_public_pass(rpad('seed-active-si
 reset role;
 
 -- ---------------------------------------------------------------------------
--- Resident 1 (Villa 1)
+-- Resident 1 (unit 1-101)
 -- ---------------------------------------------------------------------------
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"c0000000-0000-4000-8000-000000000011","role":"authenticated"}';
 
 select is((select count(*)::int from public.compounds), 1, 'resident sees only their own compound');
-select is((select label from public.units), 'Villa 1', 'resident sees only their own unit');
-select is((select count(*)::int from public.visitor_passes), 4, 'resident sees only Villa 1 passes');
-select is((select count(*)::int from public.visitor_passes where unit_id <> md5('unit:Villa 1')::uuid), 0,
+select is((select label from public.units), '1-101', 'resident sees only their own unit');
+select is((select count(*)::int from public.visitor_passes), 5, 'resident sees only unit 1-101 passes');
+select is((select count(*)::int from public.visitor_passes where unit_id <> md5('unit:1-101')::uuid), 0,
   'resident sees no other unit''s passes');
 select is((select count(*)::int from public.gates), 0, 'resident does not see gates');
 select is((select count(*)::int from public.profiles), 1, 'resident sees only their own profile');
-select is((select count(*)::int from public.access_events), 2, 'resident sees only Villa 1 entries');
+select is((select count(*)::int from public.access_events), 3, 'resident sees only unit 1-101 entries');
 select is((select count(*)::int from public.audit_log), 0, 'resident cannot read the audit log');
 select throws_ok(
   $$insert into public.visitor_passes (compound_id, unit_id, visitor_name, pass_type, valid_from, valid_until, token_hash, short_code)
-    values ('a0000000-0000-4000-8000-000000000001', md5('unit:Villa 1')::uuid, 'x', 'single', now(), now() + interval '1 day', '\x00', '123456')$$,
+    values ('a0000000-0000-4000-8000-000000000001', md5('unit:1-101')::uuid, 'x', 'single', now(), now() + interval '1 day', '\x00', '123456')$$,
   '42501', 'permission denied for table visitor_passes', 'resident cannot insert passes directly');
 select throws_ok($$update public.profiles set compound_id = 'e0000000-0000-4000-8000-000000000001'$$,
   '42501', 'permission denied for table profiles', 'nobody can move a profile to another compound');
@@ -77,9 +77,9 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"c0000000-0000-4000-8000-000000000001","role":"authenticated"}';
 
-select is((select count(*)::int from public.visitor_passes), 7, 'admin sees all Demo passes, none from Other');
+select is((select count(*)::int from public.visitor_passes), 8, 'admin sees all Demo passes, none from Other');
 select is((select count(*)::int from public.profiles), 7, 'admin sees all Demo profiles, none from Other');
-select is((select count(*)::int from public.units), 20, 'admin sees all Demo units');
+select is((select count(*)::int from public.units), 480, 'admin sees all Demo units');
 select is((select count(*)::int from public.audit_log where compound_id <> 'a0000000-0000-4000-8000-000000000001'), 0,
   'admin sees no other compound''s audit log');
 select throws_ok(

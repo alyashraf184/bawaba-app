@@ -3,7 +3,7 @@
 Gate access for residential compounds. Residents create visitor passes and share them on WhatsApp,
 guards scan them at the gate, and management sees every entry. Arabic and English, mobile-first.
 
-> Status: **M1 – database**. Schema, security rules, pass checker and tests are in place. Login and screens come next.
+> Status: **ready for launch**. Residents create and share passes; guards start a shift at a gate and check passes by camera or 6-digit code; admins see today's numbers and the entry log, invite people, manage units, gates and settings. Visitor details are deleted after the retention period. See [LAUNCH.md](LAUNCH.md).
 
 ## Setup on a fresh machine (Windows)
 
@@ -45,7 +45,7 @@ cp .env.example .env.local
 
 Fill in the values from `npx supabase status`. `.env.local` is git-ignored. Never commit real keys.
 
-`npm run db:start` also loads sample data (`supabase/seed.sql`): the Demo compound, 3 gates, 20 units and test accounts
+`npm run db:start` also loads sample data (`supabase/seed.sql`): the Demo compound, 3 gates, 480 units (buildings 1-120, floors 1-4: `1-101` to `120-401`) and test accounts
 (`admin@`, `resident1-3@`, `guard1-3@demo.test`, password `Bawaba-dev-2026`). These accounts exist only in your local database.
 
 ### 5. Run the app
@@ -54,7 +54,14 @@ Fill in the values from `npx supabase status`. `.env.local` is git-ignored. Neve
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. You land on the sign-in page; each test account goes to its own area
+(`/admin`, `/resident` or `/guard`).
+
+Emails (invitations, password resets) are not really sent locally. Read them in the local test inbox,
+Mailpit, at http://127.0.0.1:54324. To try an invitation: sign in as `admin@demo.test`, open People,
+Invite someone, then open the email in Mailpit.
+
+Going live (Supabase cloud, Vercel, the first admin): follow [LAUNCH.md](LAUNCH.md) step by step.
 
 ## Scripts
 

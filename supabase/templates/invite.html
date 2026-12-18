@@ -1,0 +1,22 @@
+<!-- Supabase Auth email. {{ .SiteURL }} and {{ .TokenHash }} are filled in by Supabase. -->
+<!-- The link opens /auth/confirm, which uses the token only when the person presses Continue. -->
+<div dir="rtl" lang="ar" style="font-family: sans-serif">
+  <p>تمت دعوتك إلى تطبيق الزوار والبوابات في مجمعك. افتح الرابط أدناه لاختيار كلمة المرور.</p>
+  <p>
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite"
+      >قبول الدعوة</a
+    >
+  </p>
+</div>
+<hr />
+<div dir="ltr" lang="en" style="font-family: sans-serif">
+  <p>
+    You have been invited to your compound's visitor and gate app. Open the link below to choose
+    your password.
+  </p>
+  <p>
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite"
+      >Accept invitation</a
+    >
+  </p>
+</div>

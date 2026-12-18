@@ -1,0 +1,25 @@
+<!-- Supabase Auth email. {{ .SiteURL }} and {{ .TokenHash }} are filled in by Supabase. -->
+<!-- The link opens /auth/confirm, which uses the token only when the person presses Continue. -->
+<div dir="rtl" lang="ar" style="font-family: sans-serif">
+  <p>
+    طلب أحدهم إعادة تعيين كلمة المرور لهذا البريد. إن كنت أنت، افتح الرابط أدناه. وإن لم تكن، تجاهل
+    هذه الرسالة.
+  </p>
+  <p>
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery"
+      >اختيار كلمة مرور جديدة</a
+    >
+  </p>
+</div>
+<hr />
+<div dir="ltr" lang="en" style="font-family: sans-serif">
+  <p>
+    Someone asked to reset the password for this email. If it was you, open the link below. If not,
+    ignore this email.
+  </p>
+  <p>
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery"
+      >Choose a new password</a
+    >
+  </p>
+</div>
