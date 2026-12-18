@@ -66,6 +66,9 @@ npx supabase db push
       Raise the limits for **sign-ups and sign-ins** and **token refreshes** (for example to 300 and 1800 per 5 minutes).
       The app has its own per-person and per-device limit on password guessing.
 - [ ] **Password length**: set the minimum to 8, the same as the app.
+- [ ] **JWT signing keys** (Project Settings → JWT Keys): the current key should be an **ECC (P-256)** key, as in new projects.
+      If it says "Legacy HS256", create an ECC key and rotate to it. With ECC keys the website checks each login token
+      itself, instead of asking Supabase over the network on every page.
 
 ## 4. Put the website online (Vercel)
 
