@@ -28,8 +28,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static files and images; run on everything else.
+  // Skip static files, images, the manifest and robots.txt; run on everything else.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
