@@ -21,7 +21,11 @@ export default async function ResidentHome() {
     .limit(50);
   if (error) throw error;
 
-  const [t, format] = await Promise.all([getTranslations("passes"), getFormatter()]);
+  const [t, tCommon, format] = await Promise.all([
+    getTranslations("passes"),
+    getTranslations("common"),
+    getFormatter(),
+  ]);
   const now = new Date();
   const when = (date: string | Date) =>
     format.dateTime(new Date(date), { dateStyle: "medium", timeStyle: "short" });
@@ -47,7 +51,11 @@ export default async function ResidentHome() {
               >
                 <div className="min-w-0 space-y-1">
                   <p className="truncate font-medium">
-                    <TypedText>{pass.visitor_name}</TypedText>
+                    {pass.visitor_name ? (
+                      <TypedText>{pass.visitor_name}</TypedText>
+                    ) : (
+                      <span className="text-muted-foreground">{tCommon("visitorNameRemoved")}</span>
+                    )}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {t("validity", {

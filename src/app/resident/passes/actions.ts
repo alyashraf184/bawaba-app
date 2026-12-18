@@ -126,7 +126,8 @@ export async function resharePass(
       .maybeSingle(),
   ]);
   if (error) return { error: logged(passErrorFrom(error.message), error) };
-  if (!pass) return { error: "pass_not_found" };
+  // reshare_pass refuses ended passes, so a cleaned pass (no name) never gets here.
+  if (!pass?.visitor_name) return { error: "pass_not_found" };
 
   revalidatePath(`/resident/passes/${passId.data}`);
   return {

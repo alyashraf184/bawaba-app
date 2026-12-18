@@ -33,7 +33,11 @@ export default async function PassPage({
   if (error) throw error;
   if (!pass) notFound();
 
-  const [t, format] = await Promise.all([getTranslations("passes"), getFormatter()]);
+  const [t, tCommon, format] = await Promise.all([
+    getTranslations("passes"),
+    getTranslations("common"),
+    getFormatter(),
+  ]);
   const when = (date: string | Date) =>
     format.dateTime(new Date(date), { dateStyle: "medium", timeStyle: "short" });
   const status = displayStatus(pass, new Date());
@@ -57,7 +61,7 @@ export default async function PassPage({
         <CardHeader>
           <div className="flex items-start justify-between gap-4">
             <CardTitle>
-              <h1>{pass.visitor_name}</h1>
+              <h1>{pass.visitor_name ?? tCommon("visitorNameRemoved")}</h1>
             </CardTitle>
             <PassStatusBadge status={status} />
           </div>

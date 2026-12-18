@@ -12,7 +12,8 @@
     "password": "Password",
     "signOut": "Sign out",
     "backToSignIn": "Back to sign in",
-    "unexpectedError": "Something went wrong. Please try again."
+    "unexpectedError": "Something went wrong. Please try again.",
+    "visitorNameRemoved": "Name removed"
   },
   "signIn": {
     "title": "Sign in",

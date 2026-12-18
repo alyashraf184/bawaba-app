@@ -12,7 +12,8 @@
     "password": "كلمة المرور",
     "signOut": "تسجيل الخروج",
     "backToSignIn": "العودة لتسجيل الدخول",
-    "unexpectedError": "حدث خطأ ما. حاول مرة أخرى."
+    "unexpectedError": "حدث خطأ ما. حاول مرة أخرى.",
+    "visitorNameRemoved": "تم حذف الاسم"
   },
   "signIn": {
     "title": "تسجيل الدخول",

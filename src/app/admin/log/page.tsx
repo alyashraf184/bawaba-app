@@ -45,9 +45,10 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
 
   const rows = log.data ?? [];
   const total = log.count ?? 0;
-  const [t, tGuard, format] = await Promise.all([
+  const [t, tGuard, tCommon, format] = await Promise.all([
     getTranslations("admin.log"),
     getTranslations("guard"),
+    getTranslations("common"),
     getFormatter(),
   ]);
 
@@ -93,7 +94,12 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
             <li key={e.id} className="flex items-start justify-between gap-4 p-4 text-sm">
               <div className="min-w-0 space-y-1">
                 <p className="font-medium">
-                  <TypedText>{e.visitor_passes?.visitor_name ?? "—"}</TypedText>
+                  {e.visitor_passes && !e.visitor_passes.visitor_name ? (
+                    // Cleaned by the nightly retention job.
+                    <span className="text-muted-foreground">{tCommon("visitorNameRemoved")}</span>
+                  ) : (
+                    <TypedText>{e.visitor_passes?.visitor_name ?? "—"}</TypedText>
+                  )}
                   {e.units ? (
                     <span className="font-normal text-muted-foreground">
                       {" · "}
