@@ -559,6 +559,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_email_has_login: { Args: { p_email: string }; Returns: boolean };
+      admin_invite_discardable: { Args: { p_user_id: string }; Returns: boolean };
       admin_list_people: {
         Args: Record<PropertyKey, never>;
         Returns: {
