@@ -5,12 +5,13 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import { AdminError } from "@/components/admin/admin-error";
-import { Field, UnitInput } from "@/components/admin/person-fields";
+import { UnitInput } from "@/components/admin/person-fields";
+import { Field } from "@/components/field";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ROLES, type PersonRole } from "@/lib/admin/person";
+import { ROLES, type PersonRole } from "@/lib/admin/roles";
 
 import { invitePerson, type InviteState } from "../actions";
 
@@ -24,7 +25,7 @@ function InviteRound({ units, onAnother }: { units: string[]; onAnother: () => v
   const t = useTranslations();
   const [state, formAction] = useActionState(invitePerson, {} satisfies InviteState);
   const v = state.values ?? {};
-  const [role, setRole] = useState<PersonRole>(ROLES.find((r) => r === v.role) ?? "resident");
+  const [role, setRole] = useState<PersonRole>("resident");
 
   if (state.sentTo) {
     return (

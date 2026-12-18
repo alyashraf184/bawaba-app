@@ -42,7 +42,8 @@ export function NameRow({
           <input type="hidden" name="id" value={id} />
           <Input
             name="name"
-            defaultValue={name}
+            // After a failed rename, show what was typed (React resets the form).
+            defaultValue={renamed.name ?? name}
             aria-label={t("name")}
             maxLength={50}
             required

@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { AdminError } from "@/components/admin/admin-error";
-import { Field, UnitInput } from "@/components/admin/person-fields";
+import { UnitInput } from "@/components/admin/person-fields";
+import { Field } from "@/components/field";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

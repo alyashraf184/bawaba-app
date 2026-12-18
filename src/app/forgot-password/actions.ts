@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { z } from "zod";
+import { emailSchema } from "@/lib/auth/email";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +19,7 @@ export async function requestPasswordReset(
   _prev: ForgotPasswordState,
   formData: FormData,
 ): Promise<ForgotPasswordState> {
-  const email = z.email().max(254).safeParse(formData.get("email"));
+  const email = emailSchema.safeParse(formData.get("email"));
   if (email.success) {
     const supabase = await createClient();
     after(async () => {

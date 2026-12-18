@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { cn } from "cn";
 
+import { AccessResultBadge } from "@/components/access-result-badge";
+import { VisitorName } from "@/components/passes/visitor-name";
 import { TypedText } from "@/components/typed-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { LOG_PAGE_SIZE, logHref, parseLogFilters } from "@/lib/admin/log-filters";
-import { byName } from "@/lib/admin/sort";
+import { byName } from "@/lib/sort";
 import { requireRole } from "@/lib/auth/session";
 import { addDays, startOfDay, todayIn } from "@/lib/passes/time";
 import { createClient } from "@/lib/supabase/server";
@@ -45,10 +46,9 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
 
   const rows = log.data ?? [];
   const total = log.count ?? 0;
-  const [t, tGuard, tCommon, format] = await Promise.all([
+  const [t, tGuard, format] = await Promise.all([
     getTranslations("admin.log"),
     getTranslations("guard"),
-    getTranslations("common"),
     getFormatter(),
   ]);
 
@@ -94,12 +94,7 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
             <li key={e.id} className="flex items-start justify-between gap-4 p-4 text-sm">
               <div className="min-w-0 space-y-1">
                 <p className="font-medium">
-                  {e.visitor_passes && !e.visitor_passes.visitor_name ? (
-                    // Cleaned by the nightly retention job.
-                    <span className="text-muted-foreground">{tCommon("visitorNameRemoved")}</span>
-                  ) : (
-                    <TypedText>{e.visitor_passes?.visitor_name ?? "—"}</TypedText>
-                  )}
+                  {e.visitor_passes ? <VisitorName name={e.visitor_passes.visitor_name} /> : "—"}
                   {e.units ? (
                     <span className="font-normal text-muted-foreground">
                       {" · "}
@@ -124,16 +119,7 @@ export default async function EntryLogPage({ searchParams }: PageProps<"/admin/l
                   <p className="text-destructive">{tGuard(`result.reasons.${e.deny_reason}`)}</p>
                 )}
               </div>
-              <span
-                className={cn(
-                  "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-                  e.result === "granted"
-                    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-                    : "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
-                )}
-              >
-                {tGuard(`recent.${e.result}`)}
-              </span>
+              <AccessResultBadge result={e.result} />
             </li>
           ))}
         </ul>

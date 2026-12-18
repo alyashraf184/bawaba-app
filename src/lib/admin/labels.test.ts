@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanLabel, floorUnitLabels, nameSchema, parseLabels } from "./labels";
+import { nameSchema, parseLabels } from "./labels";
+import { cleanLabel, floorUnitLabels } from "./unit-names";
 
 describe("parseLabels", () => {
   it("splits lines, trims, collapses spaces and drops blanks and repeats", () => {

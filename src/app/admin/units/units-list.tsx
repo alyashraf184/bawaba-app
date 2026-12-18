@@ -5,7 +5,7 @@ import { useDeferredValue, useState } from "react";
 
 import { NameRow } from "@/components/admin/name-row";
 import { Input } from "@/components/ui/input";
-import { cleanLabel } from "@/lib/admin/labels";
+import { cleanLabel } from "@/lib/admin/unit-names";
 
 import { renameUnit, setUnitActive } from "./actions";
 

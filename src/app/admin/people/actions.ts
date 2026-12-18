@@ -3,17 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import {
-  inviteErrorFrom,
-  isUniqueViolation,
-  unexpected,
-  type AdminError,
-} from "@/lib/admin/errors";
-import { parsePersonFields, ROLES } from "@/lib/admin/person";
+import { inviteErrorFrom, type AdminError } from "@/lib/admin/errors";
+import { parsePersonFields } from "@/lib/admin/person";
+import { ROLES } from "@/lib/admin/roles";
+import { emailSchema } from "@/lib/auth/email";
 import { requireRole } from "@/lib/auth/session";
+import { isForeignKeyViolation, isUniqueViolation, unexpected } from "@/lib/errors";
+import { formValues } from "@/lib/form-values";
 import { idSchema } from "@/lib/ids";
 import { createAdminAuthClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, type ServerClient } from "@/lib/supabase/server";
 
 export type InviteState = {
   error?: AdminError;
@@ -29,32 +28,26 @@ export type PersonState = {
   values?: Record<string, string>;
 };
 
-const PERSON_FIELDS = ["fullName", "phone", "unit"];
+const PERSON_FIELDS = ["fullName", "phone", "unit"] as const;
 
-type ServerClient = Awaited<ReturnType<typeof createClient>>;
-
-/** The unit with this name in the admin's compound (RLS); null if there is none. */
-async function findUnit(
+/**
+ * The id of the unit a resident goes into, found by its name (RLS: this
+ * compound only). It must be in use, except that a resident may stay in the
+ * switched-off unit they already live in (currentUnitId).
+ */
+async function unitIdFor(
   supabase: ServerClient,
   label: string,
-): Promise<{ unit: { id: string; is_active: boolean } | null } | { error: AdminError }> {
-  const { data, error } = await supabase
+  currentUnitId: string | null = null,
+): Promise<{ id: string } | { error: AdminError }> {
+  const { data: unit, error } = await supabase
     .from("units")
     .select("id, is_active")
     .eq("label", label)
     .maybeSingle();
-  return error ? { error: unexpected("find unit", error) } : { unit: data };
-}
-
-function typedValues(formData: FormData, keys: string[]): Record<string, string> {
-  return Object.fromEntries(keys.map((k) => [k, String(formData.get(k) ?? "").slice(0, 300)]));
-}
-
-const emailSchema = z.email().max(254);
-
-/** Postgres "foreign key violation": here, a unit that is not in this compound. */
-function isForeignKeyViolation(error: { code?: string } | null): boolean {
-  return error?.code === "23503";
+  if (error) return { error: unexpected("find unit", error) };
+  if (!unit || (!unit.is_active && unit.id !== currentUnitId)) return { error: "unit_required" };
+  return { id: unit.id };
 }
 
 /**
@@ -80,7 +73,7 @@ async function discardUnusedLogin(supabase: ServerClient, userId: string): Promi
  */
 export async function invitePerson(_prev: InviteState, formData: FormData): Promise<InviteState> {
   const admin = await requireRole("admin");
-  const values = typedValues(formData, ["email", "role", ...PERSON_FIELDS]);
+  const values = formValues(formData, ["email", "role", ...PERSON_FIELDS]);
   const fail = (error: AdminError): InviteState => ({ error, values });
 
   const email = emailSchema.safeParse(values.email?.trim().toLowerCase());
@@ -91,23 +84,18 @@ export async function invitePerson(_prev: InviteState, formData: FormData): Prom
   if ("error" in fields) return fail(fields.error);
 
   const supabase = await createClient();
-  let unitId: string | null = null;
-  if (fields.data.unitLabel) {
-    // New residents go only into units that are in use.
-    const found = await findUnit(supabase, fields.data.unitLabel);
-    if ("error" in found) return fail(found.error);
-    if (!found.unit?.is_active) return fail("unit_required");
-    unitId = found.unit.id;
-  }
-
-  // Any login with this email, pending or accepted, in any compound, means the
-  // email is taken. Checking first means we never re-send someone else's
-  // invitation, and never get back a login we did not make.
-  const { data: taken, error: takenError } = await supabase.rpc("admin_email_has_login", {
-    p_email: email.data,
-  });
-  if (takenError) return fail(unexpected("check email", takenError));
-  if (taken) return fail("email_taken");
+  const { unitLabel } = fields.data;
+  // Both checks at once. Any login with this email, pending or accepted, in
+  // any compound, means the email is taken: checking first means we never
+  // re-send someone else's invitation, nor get back a login we did not make.
+  const [unit, emailCheck] = await Promise.all([
+    unitLabel ? unitIdFor(supabase, unitLabel) : null,
+    supabase.rpc("admin_email_has_login", { p_email: email.data }),
+  ]);
+  if (unit && "error" in unit) return fail(unit.error);
+  if (emailCheck.error) return fail(unexpected("check email", emailCheck.error));
+  if (emailCheck.data) return fail("email_taken");
+  const unitId = unit?.id ?? null;
 
   const auth = createAdminAuthClient();
   const { data: invited, error: inviteError } = await auth.inviteUserByEmail(email.data);
@@ -139,7 +127,7 @@ export async function invitePerson(_prev: InviteState, formData: FormData): Prom
 /** Saves a person's name, mobile and (for residents) unit. Their role stays. */
 export async function updatePerson(_prev: PersonState, formData: FormData): Promise<PersonState> {
   await requireRole("admin");
-  const values = typedValues(formData, PERSON_FIELDS);
+  const values = formValues(formData, PERSON_FIELDS);
   const fail = (error: AdminError): PersonState => ({ error, values });
   const id = idSchema.safeParse(formData.get("id"));
   if (!id.success) return fail("not_found");
@@ -157,11 +145,8 @@ export async function updatePerson(_prev: PersonState, formData: FormData): Prom
   if ("error" in fields) return fail(fields.error);
   let unitId: string | null = null;
   if (fields.data.unitLabel) {
-    // A resident moves only into a unit in use, but may stay in their current one.
-    const found = await findUnit(supabase, fields.data.unitLabel);
-    if ("error" in found) return fail(found.error);
-    const { unit } = found;
-    if (!unit || (!unit.is_active && unit.id !== person.unit_id)) return fail("unit_required");
+    const unit = await unitIdFor(supabase, fields.data.unitLabel, person.unit_id);
+    if ("error" in unit) return fail(unit.error);
     unitId = unit.id;
   }
 

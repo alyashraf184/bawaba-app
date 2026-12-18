@@ -4,11 +4,12 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { AdminError } from "@/components/admin/admin-error";
-import { Field } from "@/components/admin/person-fields";
+import { Field } from "@/components/field";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { latinDigits } from "@/lib/digits";
-import { PASS_DAYS, RETENTION_DAYS, type CompoundSettings } from "@/lib/admin/settings";
+import type { CompoundSettings } from "@/lib/admin/settings";
+import { PASS_DAYS, RETENTION_DAYS } from "@/lib/admin/settings-limits";
 
 import { saveSettings, type SettingsState } from "./actions";
 

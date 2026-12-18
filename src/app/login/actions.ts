@@ -5,13 +5,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { clientIp } from "@/lib/auth/client-ip";
+import { emailSchema } from "@/lib/auth/email";
 import { safeNextPath } from "@/lib/auth/routes";
 import { loadSession } from "@/lib/auth/session";
 import { beginSignIn, signInSucceeded } from "@/lib/auth/sign-in-throttle";
 import { createClient } from "@/lib/supabase/server";
 
 const signInSchema = z.object({
-  email: z.email().max(254),
+  email: emailSchema,
   password: z.string().min(1).max(256),
   next: z.string().max(200).optional(),
 });
@@ -61,8 +62,10 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
     return { error: "unexpected", email };
   }
 
-  await signInSucceeded(parsed.data.email);
-  const session = await loadSession(supabase, data.user.id);
+  const [, session] = await Promise.all([
+    signInSucceeded(parsed.data.email),
+    loadSession(supabase, data.user.id),
+  ]);
   if (session.state !== "active") redirect("/account-unavailable");
   redirect(safeNextPath(parsed.data.next, session.profile.role));
 }

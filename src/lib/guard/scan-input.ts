@@ -1,6 +1,6 @@
 import { latinDigits } from "@/lib/digits";
+import { PASS_TOKEN_RE } from "@/lib/passes/share";
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const PASS_LINK_RE = /\/p\/([A-Za-z0-9_-]{43})(?:[?#].*)?$/;
 
 /**
@@ -10,7 +10,7 @@ const PASS_LINK_RE = /\/p\/([A-Za-z0-9_-]{43})(?:[?#].*)?$/;
  */
 export function tokenFromScan(text: string): string | null {
   const trimmed = text.trim();
-  if (TOKEN_RE.test(trimmed)) return trimmed;
+  if (PASS_TOKEN_RE.test(trimmed)) return trimmed;
   return PASS_LINK_RE.exec(trimmed)?.[1] ?? null;
 }
 

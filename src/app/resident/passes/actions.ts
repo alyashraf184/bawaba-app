@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
+import { unexpected } from "@/lib/errors";
+import { formValues } from "@/lib/form-values";
 import { idSchema } from "@/lib/ids";
 import { passErrorFrom, type PassError } from "@/lib/passes/errors";
 import { normalizePhone } from "@/lib/passes/share";
@@ -70,10 +72,10 @@ export async function createPass(
   formData: FormData,
 ): Promise<PassActionState> {
   const profile = await requireRole("resident");
-  const values = Object.fromEntries(
-    [...formData].flatMap(([k, v]) =>
-      typeof v === "string" && !k.startsWith("$") ? [[k, v.slice(0, 200)]] : [],
-    ),
+  const values = formValues(
+    formData,
+    ["visitorName", "visitorPhone", "date", "days", "passType", "maxUses", "note"],
+    200,
   );
   const parsed = newPassSchema.safeParse(values);
   if (!parsed.success) return { error: passErrorFrom(parsed.error.issues[0]?.message), values };
@@ -170,6 +172,5 @@ export async function revokePass(
 
 /** Unknown database errors go to the server log; the person sees a generic message. */
 function logged(code: PassError, error: { code?: string; message?: string }): PassError {
-  if (code === "unexpected") console.error("pass action failed", error.code, error.message);
-  return code;
+  return code === "unexpected" ? unexpected("pass action", error) : code;
 }

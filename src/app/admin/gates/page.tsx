@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { NameRow } from "@/components/admin/name-row";
 import { requireRole } from "@/lib/auth/session";
-import { byName } from "@/lib/admin/sort";
+import { byName } from "@/lib/sort";
 import { createClient } from "@/lib/supabase/server";
 
 import { AddGateForm } from "./add-gate-form";

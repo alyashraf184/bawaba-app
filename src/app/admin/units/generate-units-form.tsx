@@ -6,7 +6,7 @@ import { useActionState, useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { floorUnitLabels } from "@/lib/admin/labels";
+import { floorUnitLabels, MAX_UNITS_AT_ONCE } from "@/lib/admin/unit-names";
 import { latinDigits } from "@/lib/digits";
 
 import { generateUnits, type AddUnitsState } from "./actions";
@@ -38,7 +38,7 @@ export function GenerateUnitsForm() {
   const ready = FIELDS.every((f) => /^\d+$/.test(latinDigits(typed[f])) && n(f) >= 1);
   const count = ready ? Math.max(0, n("toBuilding") - n("fromBuilding") + 1) * n("floors") : 0;
   const preview =
-    count > 0 && count <= 500
+    count > 0 && count <= MAX_UNITS_AT_ONCE
       ? floorUnitLabels(n("fromBuilding"), n("toBuilding"), n("floors"))
       : [];
 
@@ -72,7 +72,7 @@ export function GenerateUnitsForm() {
               // Unit names here are digits only: set them left-to-right.
               bdi: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
             })
-          : count > 500
+          : count > MAX_UNITS_AT_ONCE
             ? t("range.tooMany", { count })
             : t("range.hint")}
       </p>

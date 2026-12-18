@@ -14,6 +14,8 @@ import { fetchWithTimeout } from "./fetch-timeout";
  * acting as the signed-in user (so Row Level Security applies). Create a new
  * one per request; never share it.
  */
+export type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
 export async function createClient() {
   const cookieStore = await cookies();
 

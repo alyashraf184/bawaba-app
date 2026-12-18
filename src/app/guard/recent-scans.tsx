@@ -1,8 +1,8 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { cn } from "cn";
 
+import { AccessResultBadge } from "@/components/access-result-badge";
 import { TypedText } from "@/components/typed-text";
 import type { Database } from "@/types/database";
 
@@ -13,7 +13,6 @@ export type RecentScan = {
   scannedAt: string;
   method: Enums["access_method"];
   result: Enums["access_result"];
-  denyReason: Enums["deny_reason"] | null;
   /** Known only for checks made on this screen (guards cannot read passes). */
   visitorName?: string | null;
 };
@@ -43,16 +42,7 @@ export function RecentScans({ scans }: { scans: RecentScan[] }) {
                   </>
                 )}
               </span>
-              <span
-                className={cn(
-                  "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-                  scan.result === "granted"
-                    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-                    : "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
-                )}
-              >
-                {t(scan.result)}
-              </span>
+              <AccessResultBadge result={scan.result} />
             </li>
           ))}
         </ul>

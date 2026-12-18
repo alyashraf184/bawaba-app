@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { requireRole } from "@/lib/auth/session";
-import { byName } from "@/lib/admin/sort";
+import { byName } from "@/lib/sort";
 import { createClient } from "@/lib/supabase/server";
 
 import { InviteForm } from "./invite-form";

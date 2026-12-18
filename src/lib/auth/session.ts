@@ -3,7 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { createClient } from "@/lib/supabase/server";
+import { createClient, type ServerClient } from "@/lib/supabase/server";
 
 import { homePathFor, type Role } from "./routes";
 
@@ -21,8 +21,6 @@ export type Session =
   /** Signed in, but the account has no profile or an admin disabled it. */
   | { state: "unavailable" }
   | { state: "active"; profile: Profile };
-
-type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
 /**
  * Reads a signed-in user's profile, with their compound's settings in the

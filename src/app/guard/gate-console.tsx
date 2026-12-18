@@ -49,7 +49,6 @@ export function GateConsole({ initialScans }: { initialScans: RecentScan[] }) {
               scannedAt: next.checkedAt,
               method: input.kind,
               result: o.result,
-              denyReason: o.deny_reason,
               visitorName: o.visitor_name,
             } satisfies RecentScan,
             ...list,

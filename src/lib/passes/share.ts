@@ -14,6 +14,9 @@ export function normalizePhone(input: string): string | null {
   return null;
 }
 
+/** A pass token as it appears in a QR code or link: 32 random bytes, base64url. */
+export const PASS_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+
 /** The public page a visitor opens. The token is the only secret in it. */
 export function passUrl(token: string, appUrl: string): string {
   return new URL(`/p/${token}`, appUrl).toString();

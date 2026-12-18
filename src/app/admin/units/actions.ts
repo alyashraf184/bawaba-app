@@ -3,14 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { unexpected, type AdminError } from "@/lib/admin/errors";
-import { floorUnitLabels, nameSchema, parseLabels } from "@/lib/admin/labels";
+import type { AdminError } from "@/lib/admin/errors";
+import { nameSchema, parseLabels } from "@/lib/admin/labels";
+import { floorUnitLabels, MAX_UNITS_AT_ONCE } from "@/lib/admin/unit-names";
 import { renameItem, setItemActive, type ItemState } from "@/lib/admin/named-items";
 import { requireRole } from "@/lib/auth/session";
-import { latinDigits } from "@/lib/digits";
+import { unexpected } from "@/lib/errors";
+import { formValues } from "@/lib/form-values";
+import { wholeNumberSchema } from "@/lib/whole-number";
 import { createClient } from "@/lib/supabase/server";
-
-const MAX_AT_ONCE = 500;
 
 export type AddUnitsState = {
   error?: AdminError;
@@ -43,9 +44,9 @@ async function insertUnits(compoundId: string, labels: string[]): Promise<AddUni
 /** Adds many units at once (one name per line); names that already exist are skipped. */
 export async function addUnits(_prev: AddUnitsState, formData: FormData): Promise<AddUnitsState> {
   const profile = await requireRole("admin");
-  const values = { labels: String(formData.get("labels") ?? "").slice(0, 50_000) };
+  const values = formValues(formData, ["labels"], 50_000);
   const labels = parseLabels(values.labels);
-  if (labels.length > MAX_AT_ONCE) return { error: "too_many", values };
+  if (labels.length > MAX_UNITS_AT_ONCE) return { error: "too_many", values };
   if (!z.array(nameSchema).min(1).safeParse(labels).success) {
     return { error: "invalid_label", values };
   }
@@ -54,23 +55,12 @@ export async function addUnits(_prev: AddUnitsState, formData: FormData): Promis
   return result.error ? { ...result, values } : result;
 }
 
+const building = wholeNumberSchema({ min: 1, max: 9999 });
 const rangeSchema = z
   .object({
-    fromBuilding: z
-      .string()
-      .regex(/^\d{1,4}$/)
-      .transform(Number)
-      .pipe(z.number().min(1)),
-    toBuilding: z
-      .string()
-      .regex(/^\d{1,4}$/)
-      .transform(Number)
-      .pipe(z.number().min(1)),
-    floors: z
-      .string()
-      .regex(/^\d{1,2}$/)
-      .transform(Number)
-      .pipe(z.number().min(1).max(20)),
+    fromBuilding: building,
+    toBuilding: building,
+    floors: wholeNumberSchema({ min: 1, max: 20 }),
   })
   .refine((r) => r.toBuilding >= r.fromBuilding);
 
@@ -80,18 +70,12 @@ export async function generateUnits(
   formData: FormData,
 ): Promise<AddUnitsState> {
   const profile = await requireRole("admin");
-  const values = Object.fromEntries(
-    ["fromBuilding", "toBuilding", "floors"].map((k) => [
-      k,
-      latinDigits(String(formData.get(k) ?? ""))
-        .trim()
-        .slice(0, 10),
-    ]),
-  );
+  const values = formValues(formData, ["fromBuilding", "toBuilding", "floors"], 10);
   const range = rangeSchema.safeParse(values);
   if (!range.success) return { error: "invalid_range", values };
   const { fromBuilding, toBuilding, floors } = range.data;
-  if ((toBuilding - fromBuilding + 1) * floors > MAX_AT_ONCE) return { error: "too_many", values };
+  if ((toBuilding - fromBuilding + 1) * floors > MAX_UNITS_AT_ONCE)
+    return { error: "too_many", values };
 
   const result = await insertUnits(
     profile.compoundId,
@@ -101,15 +85,9 @@ export async function generateUnits(
 }
 
 export async function renameUnit(_prev: ItemState, formData: FormData): Promise<ItemState> {
-  await requireRole("admin");
-  const result = await renameItem("units", formData);
-  revalidatePath("/admin/units");
-  return result;
+  return renameItem("units", formData);
 }
 
 export async function setUnitActive(_prev: ItemState, formData: FormData): Promise<ItemState> {
-  await requireRole("admin");
-  const result = await setItemActive("units", formData);
-  revalidatePath("/admin/units");
-  return result;
+  return setItemActive("units", formData);
 }

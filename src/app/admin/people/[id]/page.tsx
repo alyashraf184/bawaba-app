@@ -5,7 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { PersonStatusBadge } from "@/components/admin/person-status-badge";
 import { TypedText } from "@/components/typed-text";
 import { personStatus, type PersonRow } from "@/lib/admin/people";
-import { byName } from "@/lib/admin/sort";
+import { byName } from "@/lib/sort";
 import { requireRole } from "@/lib/auth/session";
 import { idSchema } from "@/lib/ids";
 import { createClient } from "@/lib/supabase/server";

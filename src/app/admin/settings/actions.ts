@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { requireRole } from "@/lib/auth/session";
-import { unexpected, type AdminError } from "@/lib/admin/errors";
+import type { AdminError } from "@/lib/admin/errors";
+import { unexpected } from "@/lib/errors";
 import { parseSettings, settingsValuesFrom, type SettingsValues } from "@/lib/admin/settings";
 import { createClient } from "@/lib/supabase/server";
 

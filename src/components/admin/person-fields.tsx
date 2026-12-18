@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
+import { Field } from "@/components/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 /**
  * The resident's unit: typed, with the compound's units suggested as you go
@@ -37,26 +37,5 @@ export function UnitInput({
         ))}
       </datalist>
     </Field>
-  );
-}
-
-/** Form pieces shared by the invite and edit-person forms. */
-export function Field({
-  id,
-  label,
-  hint,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
   );
 }

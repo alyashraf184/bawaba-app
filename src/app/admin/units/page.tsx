@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { byName } from "@/lib/admin/sort";
+import { byName } from "@/lib/sort";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 

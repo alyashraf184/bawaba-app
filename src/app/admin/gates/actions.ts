@@ -3,14 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { requireRole } from "@/lib/auth/session";
-import { isUniqueViolation, unexpected } from "@/lib/admin/errors";
+import { formValues } from "@/lib/form-values";
+import { isUniqueViolation, unexpected } from "@/lib/errors";
 import { nameSchema } from "@/lib/admin/labels";
 import { renameItem, setItemActive, type ItemState } from "@/lib/admin/named-items";
 import { createClient } from "@/lib/supabase/server";
 
 export async function addGate(_prev: ItemState, formData: FormData): Promise<ItemState> {
   const profile = await requireRole("admin");
-  const typed = String(formData.get("name") ?? "").slice(0, 200);
+  const typed = formValues(formData, ["name"]).name;
   const name = nameSchema.safeParse(typed);
   if (!name.success) return { error: "invalid_label", name: typed };
 
@@ -26,15 +27,9 @@ export async function addGate(_prev: ItemState, formData: FormData): Promise<Ite
 }
 
 export async function renameGate(_prev: ItemState, formData: FormData): Promise<ItemState> {
-  await requireRole("admin");
-  const result = await renameItem("gates", formData);
-  revalidatePath("/admin/gates");
-  return result;
+  return renameItem("gates", formData);
 }
 
 export async function setGateActive(_prev: ItemState, formData: FormData): Promise<ItemState> {
-  await requireRole("admin");
-  const result = await setItemActive("gates", formData);
-  revalidatePath("/admin/gates");
-  return result;
+  return setItemActive("gates", formData);
 }

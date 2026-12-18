@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
+import { Field } from "@/components/field";
 import { PassError } from "@/components/passes/pass-error";
 import { SharePanel } from "@/components/passes/share-panel";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 import { createPass, type PassActionState } from "../actions";
 
@@ -122,25 +122,5 @@ export function NewPassForm({ today, maxDays }: { today: string; maxDays: number
 
       <SubmitButton>{t("form.submit")}</SubmitButton>
     </form>
-  );
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
   );
 }

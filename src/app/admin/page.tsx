@@ -32,15 +32,14 @@ export default async function AdminOverview() {
       .lte("valid_from", now.toISOString())
       .gt("valid_until", now.toISOString()),
     supabase
-      .rpc("admin_list_people")
-      .select("id")
+      .rpc("admin_list_people", undefined, countOnly)
       .eq("invite_pending", true)
       .eq("status", "active"),
     supabase
       .from("guard_shifts")
-      .select("id, started_at, gates(name), profiles!inner(full_name)")
+      // Open shifts are always of active guards at active gates (end_stale_shifts).
+      .select("id, started_at, gates(name), profiles(full_name)")
       .is("ended_at", null)
-      .eq("profiles.status", "active")
       .order("started_at"),
   ]);
   for (const r of [granted, denied, passes, people, shifts]) if (r.error) throw r.error;
@@ -50,7 +49,7 @@ export default async function AdminOverview() {
     { label: t("grantedToday"), value: granted.count ?? 0 },
     { label: t("deniedToday"), value: denied.count ?? 0 },
     { label: t("activePasses"), value: passes.count ?? 0 },
-    { label: t("pendingInvites"), value: people.data?.length ?? 0 },
+    { label: t("pendingInvites"), value: people.count ?? 0 },
   ];
 
   return (

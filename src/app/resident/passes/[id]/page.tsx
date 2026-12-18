@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { PassStatusBadge } from "@/components/passes/pass-status-badge";
+import { VisitorName } from "@/components/passes/visitor-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
 import { idSchema } from "@/lib/ids";
 import { PASS_COLUMNS } from "@/lib/passes/queries";
 import { displayStatus } from "@/lib/passes/status";
-import { displayEnd } from "@/lib/passes/time";
+import { passTimes } from "@/lib/passes/validity";
 import { createClient } from "@/lib/supabase/server";
 
 import { PassActions } from "./pass-actions";
@@ -33,13 +34,7 @@ export default async function PassPage({
   if (error) throw error;
   if (!pass) notFound();
 
-  const [t, tCommon, format] = await Promise.all([
-    getTranslations("passes"),
-    getTranslations("common"),
-    getFormatter(),
-  ]);
-  const when = (date: string | Date) =>
-    format.dateTime(new Date(date), { dateStyle: "medium", timeStyle: "short" });
+  const [t, format] = await Promise.all([getTranslations("passes"), getFormatter()]);
   const status = displayStatus(pass, new Date());
   const justRevoked = (await searchParams).revoked === "1" && status === "revoked";
 
@@ -61,7 +56,9 @@ export default async function PassPage({
         <CardHeader>
           <div className="flex items-start justify-between gap-4">
             <CardTitle>
-              <h1>{pass.visitor_name ?? tCommon("visitorNameRemoved")}</h1>
+              <h1>
+                <VisitorName name={pass.visitor_name} />
+              </h1>
             </CardTitle>
             <PassStatusBadge status={status} />
           </div>
@@ -72,10 +69,14 @@ export default async function PassPage({
             <dd>{t(`type.${pass.pass_type}`)}</dd>
             <dt className="text-muted-foreground">{t("detail.validity")}</dt>
             <dd>
-              {t("validity", {
-                from: when(pass.valid_from),
-                until: when(displayEnd(pass.valid_until, profile.compound.timeZone)),
-              })}
+              {t(
+                "validity",
+                passTimes(
+                  format,
+                  { validFrom: pass.valid_from, validUntil: pass.valid_until },
+                  profile.compound.timeZone,
+                ),
+              )}
             </dd>
             <dt className="text-muted-foreground">{t("share.code")}</dt>
             <dd className="font-mono" dir="ltr">
@@ -103,7 +104,12 @@ export default async function PassPage({
             )}
           </dl>
           <p className="text-xs text-muted-foreground">
-            {t("detail.created", { date: when(pass.created_at) })}
+            {t("detail.created", {
+              date: format.dateTime(new Date(pass.created_at), {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }),
+            })}
           </p>
           {(status === "active" || status === "upcoming") && (
             <PassActions passId={pass.id} maxDays={profile.compound.maxPassDays} />

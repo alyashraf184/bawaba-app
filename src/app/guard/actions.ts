@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/session";
 import { tokenFromScan } from "@/lib/guard/scan-input";
+import { unexpected } from "@/lib/errors";
 import { idSchema } from "@/lib/ids";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -40,8 +41,7 @@ export async function checkPass(input: unknown): Promise<CheckResult> {
   const { data, error } = await supabase.rpc("validate_pass", args).single();
   if (error) {
     if (error.message === "no_active_shift") return { ok: false, error: "no_active_shift" };
-    console.error("validate_pass failed", error.code, error.message);
-    return { ok: false, error: "unexpected" };
+    return { ok: false, error: unexpected("validate_pass", error) };
   }
   return { ok: true, outcome: data, checkedAt: new Date().toISOString() };
 }
@@ -57,8 +57,7 @@ export async function startShift(_prev: ShiftState, formData: FormData): Promise
   const { error } = await supabase.rpc("start_shift", { p_gate_id: gateId.data });
   if (error) {
     if (error.message === "gate_not_found") return { error: "gate_not_found" };
-    console.error("start_shift failed", error.code, error.message);
-    return { error: "unexpected" };
+    return { error: unexpected("start_shift", error) };
   }
   revalidatePath("/guard");
   return {};

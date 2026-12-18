@@ -4,14 +4,13 @@ import { getFormatter, getTimeZone, getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { qrDataUrl } from "@/lib/passes/qr";
+import { PASS_TOKEN_RE } from "@/lib/passes/share";
 import { displayStatus } from "@/lib/passes/status";
-import { displayEnd } from "@/lib/passes/time";
+import { passTimes } from "@/lib/passes/validity";
 import { createClient } from "@/lib/supabase/server";
 
 // SECURITY: pass pages must never show up in search engines.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
-
-const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 /**
  * The page a visitor opens from WhatsApp. No login: knowing the 256-bit
@@ -23,7 +22,7 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
   const t = await getTranslations("publicPass");
 
   const supabase = await createClient();
-  const { data, error } = TOKEN_RE.test(token)
+  const { data, error } = PASS_TOKEN_RE.test(token)
     ? await supabase.rpc("get_public_pass", { p_token: token }).maybeSingle()
     : { data: null, error: null };
   // A database problem is NOT "this link is invalid": that would send the
@@ -37,8 +36,6 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
     getTimeZone(),
     getTranslations("passes"),
   ]);
-  const when = (date: string | Date) =>
-    format.dateTime(new Date(date), { dateStyle: "full", timeStyle: "short" });
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
@@ -59,10 +56,15 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
               <dd className="font-medium">{data.visitor_name}</dd>
               <dt className="text-muted-foreground">{t("valid")}</dt>
               <dd>
-                {tp("validity", {
-                  from: when(data.valid_from),
-                  until: when(displayEnd(data.valid_until, timeZone)),
-                })}
+                {tp(
+                  "validity",
+                  passTimes(
+                    format,
+                    { validFrom: data.valid_from, validUntil: data.valid_until },
+                    timeZone,
+                    "full",
+                  ),
+                )}
               </dd>
             </dl>
             {usable && data.short_code ? (
@@ -82,9 +84,8 @@ export default async function PublicPassPage({ params }: PageProps<"/p/[token]">
                 </p>
               </div>
             ) : (
-              status !== "active" &&
-              status !== "upcoming" &&
-              status && (
+              status &&
+              !usable && (
                 <p className="rounded-lg bg-muted p-4 text-center font-medium">
                   {t(`notUsable.${status}`)}
                 </p>

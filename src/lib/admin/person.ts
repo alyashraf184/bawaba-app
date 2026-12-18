@@ -4,6 +4,7 @@ import { normalizePhone } from "@/lib/passes/share";
 import { isPlainText } from "@/lib/text";
 
 import type { AdminError } from "./errors";
+import type { PersonRole } from "./roles";
 import { nameSchema } from "./labels";
 
 /**
@@ -11,8 +12,6 @@ import { nameSchema } from "./labels";
  * invitation and for later edits. A resident must belong to a unit; guards
  * and admins must not (the database enforces the same rule).
  */
-export const ROLES = ["resident", "guard", "admin"] as const;
-export type PersonRole = (typeof ROLES)[number];
 
 /** unitLabel is the unit's name as typed (cleaned); the action finds the unit by it. */
 export type PersonFields = { fullName: string; phone: string | null; unitLabel: string | null };

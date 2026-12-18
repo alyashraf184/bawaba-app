@@ -1,3 +1,5 @@
+import { unexpected } from "@/lib/errors";
+
 /** Error codes admin screens show; each has a translation under `admin.errors`. */
 export type AdminError =
   | "label_taken"
@@ -14,19 +16,6 @@ export type AdminError =
   | "invalid_pass_days"
   | "invalid_retention_days"
   | "unexpected";
-
-/** Postgres "unique violation": the name is already used in this compound. */
-export function isUniqueViolation(error: { code?: string } | null): boolean {
-  return error?.code === "23505";
-}
-
-export function unexpected(
-  where: string,
-  error: { code?: string; message?: string },
-): "unexpected" {
-  console.error(`${where} failed`, error.code, error.message);
-  return "unexpected";
-}
 
 /**
  * Maps a Supabase Auth error from an invitation to what the admin sees.

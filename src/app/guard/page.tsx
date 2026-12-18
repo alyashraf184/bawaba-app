@@ -49,7 +49,6 @@ export default async function GuardHome() {
           scannedAt: s.scanned_at,
           method: s.method,
           result: s.result,
-          denyReason: s.deny_reason,
         }))}
       />
     </main>
