@@ -6,7 +6,7 @@ import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/env.server";
 import type { Database } from "@/types/database";
 
-import { fetchWithTimeout } from "./fetch-timeout";
+import { fetchWithAdminTimeout } from "./fetch-timeout";
 
 /**
  * SECURITY: a client with the SECRET key. It bypasses Row Level Security.
@@ -18,6 +18,6 @@ import { fetchWithTimeout } from "./fetch-timeout";
 export function createSecretClient() {
   return createClient<Database>(publicEnv.NEXT_PUBLIC_SUPABASE_URL, serverEnv.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: fetchWithTimeout },
+    global: { fetch: fetchWithAdminTimeout },
   });
 }
