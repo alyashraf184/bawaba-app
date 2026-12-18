@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { checkPass, type CheckResult } from "./actions";
 import { CodeEntry } from "./code-entry";
@@ -11,6 +11,11 @@ import { ScanResult } from "./scan-result";
 
 /** Cameras see the same QR many times a second; ignore repeats for this long. */
 const REPEAT_SCAN_MS = 5000;
+/**
+ * How long an answer stays on screen. A green "Allow entry" left showing could
+ * be taken, at a glance, for the NEXT visitor's answer.
+ */
+const RESULT_SHOW_MS = 30_000;
 
 /** The guard's working screen: camera, code box, the answer, and recent checks. */
 export function GateConsole({ initialScans }: { initialScans: RecentScan[] }) {
@@ -20,6 +25,12 @@ export function GateConsole({ initialScans }: { initialScans: RecentScan[] }) {
   const [scans, setScans] = useState(initialScans);
   const busy = useRef(false);
   const lastScan = useRef({ text: "", at: 0 });
+
+  useEffect(() => {
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), RESULT_SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [result]);
 
   async function check(input: { kind: "qr"; text: string } | { kind: "code"; code: string }) {
     if (busy.current) return;
