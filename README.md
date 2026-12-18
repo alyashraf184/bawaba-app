@@ -3,7 +3,7 @@
 Gate access for residential compounds. Residents create visitor passes and share them on WhatsApp,
 guards scan them at the gate, and management sees every entry. Arabic and English, mobile-first.
 
-> Status: **M5 – admin screens**. Residents create and share passes; guards start a shift at a gate and check passes by camera or 6-digit code; admins see today's numbers and the entry log, invite people and manage units and gates.
+> Status: **ready for launch**. Residents create and share passes; guards start a shift at a gate and check passes by camera or 6-digit code; admins see today's numbers and the entry log, invite people, manage units, gates and settings. Visitor details are deleted after the retention period. See [LAUNCH.md](LAUNCH.md).
 
 ## Setup on a fresh machine (Windows)
 
@@ -61,13 +61,7 @@ Emails (invitations, password resets) are not really sent locally. Read them in 
 Mailpit, at http://127.0.0.1:54324. To try an invitation: sign in as `admin@demo.test`, open People,
 Invite someone, then open the email in Mailpit.
 
-Before going live:
-
-- Connect a real email provider (Supabase: Authentication, Emails, SMTP settings).
-  Supabase's built-in sender allows only a few emails per hour and is meant for testing.
-- Raise Supabase's per-IP sign-in and token-refresh limits (Supabase: Authentication, Rate Limits).
-  Every request reaches Supabase from our server, so those limits are shared by ALL users. The app
-  limits guessing itself, per email and per visitor (see "Sign-in throttle" in CLAUDE.md).
+Going live (Supabase cloud, Vercel, the first admin): follow [LAUNCH.md](LAUNCH.md) step by step.
 
 ## Scripts
 
