@@ -323,7 +323,7 @@
       "invalid_label": "Names are 1 to 50 characters.",
       "invalid_name": "Enter a name (up to 100 characters).",
       "invalid_email": "Enter a valid email address.",
-      "email_taken": "That email already has an account.",
+      "email_taken": "That email already has an account or an invitation.",
       "invalid_phone": "Enter a valid mobile number, for example 010 1234 5678.",
       "unit_required": "Enter one of the compound's units, for example 52-101.",
       "not_found": "Not found. It may have been removed.",

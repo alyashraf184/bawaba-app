@@ -58,6 +58,22 @@ function isForeignKeyViolation(error: { code?: string } | null): boolean {
 }
 
 /**
+ * Removes the login an invitation just made when its profile could not be
+ * saved, so no account without a profile is left behind. The database first
+ * confirms nobody uses it (no profile, never accepted, made minutes ago):
+ * a login that belongs to someone is never deleted.
+ */
+async function discardUnusedLogin(supabase: ServerClient, userId: string): Promise<void> {
+  const { data: discardable, error } = await supabase.rpc("admin_invite_discardable", {
+    p_user_id: userId,
+  });
+  if (error) return void unexpected("check half-made invite", error);
+  if (!discardable) return;
+  const { error: deleteError } = await createAdminAuthClient().deleteUser(userId);
+  if (deleteError) unexpected("remove half-made invite", deleteError);
+}
+
+/**
  * Invites a new person: Supabase Auth creates their login and emails them a
  * one-time link; then their profile (compound, role, unit) is saved with the
  * admin's OWN client, so Row Level Security and the audit log apply.
@@ -84,6 +100,15 @@ export async function invitePerson(_prev: InviteState, formData: FormData): Prom
     unitId = found.unit.id;
   }
 
+  // Any login with this email, pending or accepted, in any compound, means the
+  // email is taken. Checking first means we never re-send someone else's
+  // invitation, and never get back a login we did not make.
+  const { data: taken, error: takenError } = await supabase.rpc("admin_email_has_login", {
+    p_email: email.data,
+  });
+  if (takenError) return fail(unexpected("check email", takenError));
+  if (taken) return fail("email_taken");
+
   const auth = createAdminAuthClient();
   const { data: invited, error: inviteError } = await auth.inviteUserByEmail(email.data);
   if (inviteError) return fail(inviteErrorFrom(inviteError));
@@ -98,13 +123,10 @@ export async function invitePerson(_prev: InviteState, formData: FormData): Prom
     phone: fields.data.phone,
   });
   if (profileError) {
-    // The login already had a profile: the person was invited before (maybe
-    // by another compound) and has not accepted yet. Leave their account alone.
+    // The login already had a profile (someone invited the same email at the
+    // same moment). Leave their account alone.
     if (isUniqueViolation(profileError)) return fail("email_taken");
-    // Otherwise remove the login we just made, so no account without a
-    // profile is left behind.
-    const { error: cleanupError } = await auth.deleteUser(userId);
-    if (cleanupError) unexpected("remove half-made invite", cleanupError);
+    await discardUnusedLogin(supabase, userId);
     if (isForeignKeyViolation(profileError)) return fail("unit_required");
     return fail(unexpected("save invited profile", profileError));
   }
