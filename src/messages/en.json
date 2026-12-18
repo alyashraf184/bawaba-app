@@ -195,7 +195,8 @@
         "used": "This pass has already been used.",
         "not_yet_valid": "This pass is not valid yet.",
         "unknown": "No pass found. Check the code and try again.",
-        "rate_limited": "Too many wrong codes. Wait a few minutes, or scan the QR code instead."
+        "rate_limited": "Too many wrong codes. Wait a few minutes, or scan the QR code instead.",
+        "host_inactive": "The resident who made this pass, or their unit, is no longer active."
       }
     },
     "recent": {

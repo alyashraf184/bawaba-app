@@ -635,7 +635,14 @@ export type Database = {
     Enums: {
       access_method: "qr" | "code" | "manual" | "rfid";
       access_result: "granted" | "denied";
-      deny_reason: "expired" | "revoked" | "used" | "not_yet_valid" | "unknown" | "rate_limited";
+      deny_reason:
+        | "expired"
+        | "revoked"
+        | "used"
+        | "not_yet_valid"
+        | "unknown"
+        | "rate_limited"
+        | "host_inactive";
       pass_status: "active" | "revoked" | "used" | "expired";
       pass_type: "single" | "multi";
       profile_status: "active" | "disabled";
@@ -756,7 +763,15 @@ export const Constants = {
     Enums: {
       access_method: ["qr", "code", "manual", "rfid"],
       access_result: ["granted", "denied"],
-      deny_reason: ["expired", "revoked", "used", "not_yet_valid", "unknown", "rate_limited"],
+      deny_reason: [
+        "expired",
+        "revoked",
+        "used",
+        "not_yet_valid",
+        "unknown",
+        "rate_limited",
+        "host_inactive",
+      ],
       pass_status: ["active", "revoked", "used", "expired"],
       pass_type: ["single", "multi"],
       profile_status: ["active", "disabled"],
