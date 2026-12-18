@@ -59,6 +59,17 @@
     "title": "Account not available",
     "description": "Your account is disabled or not set up yet. Please contact your compound's management office."
   },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "The page could not load. Check your connection and try again.",
+    "retry": "Try again",
+    "home": "Go to home page"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "description": "This page does not exist. Check the address, or go back to the home page.",
+    "home": "Go to home page"
+  },
   "roles": {
     "admin": "Admin",
     "resident": "Resident",
