@@ -1,10 +1,13 @@
+import { latinDigits } from "@/lib/digits";
+
 /**
  * Visitor phone numbers. People type Egyptian numbers locally ("010 1234 5678");
  * we store them in international form ("+201012345678") so WhatsApp links work.
+ * Arabic-Indic digits ("٠١٠…") are accepted too.
  * Returns null if the input is not a phone number we understand.
  */
 export function normalizePhone(input: string): string | null {
-  const compact = input.replace(/[\s()-]/g, "");
+  const compact = latinDigits(input).replace(/[\s()-]/g, "");
   if (/^01[0-9]{9}$/.test(compact)) return `+20${compact.slice(1)}`;
   if (/^00[1-9][0-9]{6,14}$/.test(compact)) return `+${compact.slice(2)}`;
   if (/^\+[1-9][0-9]{6,14}$/.test(compact)) return compact;

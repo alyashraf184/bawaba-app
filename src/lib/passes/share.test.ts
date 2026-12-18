@@ -8,6 +8,12 @@ describe("normalizePhone", () => {
     expect(normalizePhone("0122-345-6789")).toBe("+201223456789");
   });
 
+  it("accepts Arabic-Indic and Persian digits", () => {
+    expect(normalizePhone("٠١٠ ١٢٣٤ ٥٦٧٨")).toBe("+201012345678");
+    expect(normalizePhone("+٢٠ ١٠١ ٢٣٤ ٥٦٧٨")).toBe("+201012345678");
+    expect(normalizePhone("۰۱۰۱۲۳۴۵۶۷۸")).toBe("+201012345678");
+  });
+
   it("keeps international numbers", () => {
     expect(normalizePhone("+20 101 234 5678")).toBe("+201012345678");
     expect(normalizePhone("00971501234567")).toBe("+971501234567");
